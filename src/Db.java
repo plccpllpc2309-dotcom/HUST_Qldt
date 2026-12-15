@@ -21,4 +21,36 @@ public class Db {
     public static Connection connect() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASS);
     }
+
+    public static Connection connectAs(String user, String pass) throws SQLException {
+        return DriverManager.getConnection(URL, user, pass);
+    }
+
+    public static Connection connectForRole(String roleName) throws SQLException {
+        return switch (roleName) {
+            case "STUDENT" -> connectAs(
+                envOrDefault("DB_STUDENT_USER", "db_student"),
+                envOrDefault("DB_STUDENT_PASS", "stu123"));
+            case "LECTURER" -> connectAs(
+                envOrDefault("DB_LECTURER_USER", "db_lecturer"),
+                envOrDefault("DB_LECTURER_PASS", "lec123"));
+            case "ACADEMIC_AFFAIRS" -> connectAs(
+                envOrDefault("DB_ACADEMIC_USER", "db_academic"),
+                envOrDefault("DB_ACADEMIC_PASS", "acad123"));
+            case "FACULTY_STAFF" -> connectAs(
+                envOrDefault("DB_FACULTY_USER", "db_faculty"),
+                envOrDefault("DB_FACULTY_PASS", "fac123"));
+            case "FINANCE" -> connectAs(
+                envOrDefault("DB_FINANCE_USER", "db_finance"),
+                envOrDefault("DB_FINANCE_PASS", "fin123"));
+            case "ADMIN" -> connectAs(
+                envOrDefault("DB_ADMIN_ROLE_USER", "db_admin"),
+                envOrDefault("DB_ADMIN_ROLE_PASS", "adm123"));
+            default -> throw new SQLException("Unsupported application role: " + roleName);
+        };
+    }
+
+    public static String defaultAdminUser() {
+        return envOrDefault("DB_ADMIN_USER", "postgres");
+    }
 }

@@ -29,15 +29,8 @@ public class AuthDao {
 
     public UserSession login(String username, String password) throws SQLException {
         String sql = """
-            SELECT u.user_id, u.username, u.full_name, r.role_name,
-                   s.student_id, l.lecturer_id
-            FROM user_accounts u
-            JOIN roles r ON r.role_id = u.role_id
-            LEFT JOIN students s ON s.user_id = u.user_id
-            LEFT JOIN lecturers l ON l.user_id = u.user_id
-            WHERE u.username = ?
-              AND u.password_hash = ?
-              AND u.is_active = TRUE
+            SELECT user_id, username, full_name, role_name, student_id, lecturer_id
+            FROM fn_authenticate_user(?, ?)
             """;
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, username);
@@ -46,7 +39,7 @@ public class AuthDao {
                 if (!rs.next()) {
                     return null;
                 }
-                UserSession session = new UserSession(
+                return new UserSession(
                     rs.getInt("user_id"),
                     rs.getString("username"),
                     rs.getString("full_name"),
@@ -54,8 +47,46 @@ public class AuthDao {
                     rs.getString("student_id"),
                     rs.getString("lecturer_id")
                 );
-                bindSessionUser(session.userId());
-                return session;
+            }
+        }
+    }
+
+    public static void bindRoleContext(Connection conn, UserSession session) throws SQLException {
+        String sql = """
+            SELECT set_config('app.current_user_id', ?, false),
+                   set_config('app.current_student_id', ?, false),
+                   set_config('app.current_lecturer_id', ?, false)
+            """;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, String.valueOf(session.userId()));
+            ps.setString(2, session.studentId() == null ? "" : session.studentId());
+            ps.setString(3, session.lecturerId() == null ? "" : session.lecturerId());
+            ps.executeQuery();
+        }
+    }
+
+    public static void bindConsoleContext(Connection conn, String studentId, String lecturerId) throws SQLException {
+        String sql = """
+            SELECT set_config('app.current_student_id', ?, false),
+                   set_config('app.current_lecturer_id', ?, false),
+                   set_config('app.current_user_id', '', false)
+            """;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, studentId == null ? "" : studentId);
+            ps.setString(2, lecturerId == null ? "" : lecturerId);
+            ps.executeQuery();
+        }
+        if (studentId != null && !studentId.isBlank()) {
+            try (PreparedStatement ps = conn.prepareStatement("SELECT user_id FROM students WHERE student_id = ?")) {
+                ps.setString(1, studentId.trim());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        try (PreparedStatement ps2 = conn.prepareStatement("SELECT set_config('app.current_user_id', ?, false)")) {
+                            ps2.setString(1, String.valueOf(rs.getInt(1)));
+                            ps2.executeQuery();
+                        }
+                    }
+                }
             }
         }
     }
@@ -68,7 +99,8 @@ public class AuthDao {
     }
 
     public void clearSessionUser() throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement("SELECT set_config('app.current_user_id', '', false)")) {
+        try (PreparedStatement ps = c.prepareStatement(
+            "SELECT set_config('app.current_user_id', '', false), set_config('app.current_student_id', '', false), set_config('app.current_lecturer_id', '', false)")) {
             ps.executeQuery();
         }
     }

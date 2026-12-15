@@ -7,10 +7,10 @@
 SET client_min_messages = warning;
 
 -- =====================================================================
---  PART 1 — PARTIAL UNIQUE INDEX (BR-01: No Duplicate Active Course/Semester)
+--  PART 1 — PARTIAL UNIQUE INDEX (Prevent Duplicate Active Section Enrollment)
 -- =====================================================================
-CREATE UNIQUE INDEX IF NOT EXISTS uq_reg_student_course_sem_active
-    ON registrations (student_id, course_id, semester_id)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reg_student_section_active
+    ON registrations (student_id, section_id)
     WHERE status = 'REGISTERED';
 
 -- =====================================================================
@@ -27,8 +27,8 @@ CREATE INDEX IF NOT EXISTS idx_reg_section_active
     ON registrations (section_id)
     WHERE status = 'REGISTERED';
 
-CREATE INDEX IF NOT EXISTS idx_reg_student_sem
-    ON registrations (student_id, semester_id, status);
+CREATE INDEX IF NOT EXISTS idx_reg_student_status
+    ON registrations (student_id, status, section_id);
 
 CREATE INDEX IF NOT EXISTS idx_tuitions_sem_status
     ON tuitions (semester_id, status);

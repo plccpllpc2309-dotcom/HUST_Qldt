@@ -33,3 +33,19 @@
 ## Phase 4: Traceability Matrix & Verification
 - [x] **T018** Author [traceability-matrix.md](traceability-matrix.md) mapping every Java class/method and SQL object back to `US-*`, `BR-*`, `AC-*`, and Presentation Slide #.
 - [x] **T019** Compile all Java sources with `javac -Xlint:all -d bin src/*.java`, verify zero comments across `src/*.java`, and cross-check every SQL identifier and traced method name.
+
+
+## Phase 5: Final Evaluation Guideline Refactor (`Hướng dẫn đánh giá cuối kỳ – Bài tập lớn.pdf`)
+- [x] **T020** Add `sql/00_create_databases.sql` creating both `academic_mgmt` and empty `kiemtra`.
+- [x] **T021** Refactor `sql/01_schema.sql`, `sql/02_views_triggers.sql`, `sql/03_indexes.sql`, `RegistrationDao.java`, and `FinanceDao.java` to strict 3NF (remove redundant `course_id`/`semester_id` from `registrations`, add duplicate-course trigger `trg_reg_no_dup_course`, auto-default grade weights, add 3 stored procedures `sp_cancel_under_enrolled_sections`, `sp_lock_section_grades`, `sp_record_tuition_payment`).
+- [x] **T022** Upgrade `sql/04_seed_data.sql` to `2,190` `registrations` & `grades` (`> 1,000` required), `1,392` `tuitions`, `~1,130` `payments`, `400` `students`, and scope `06_demo_reset.sql` safely to demo sections `101..106`.
+- [x] **T023** Add `src/DemoDao.java` and showcase menu in `src/App.java` for the 6-minute terminal demo (`>= 3` queries).
+- [x] **T024** Create 3 non-overlapping 20-query SQL files (`sql/individual/202417193_bui_duc_son.sql`, `202417101_pham_duc_gia_bao.sql`, `202417102_pham_le_cong.sql`) covering `10 CB` (`7 SELECT + 3 DML`) and all `10 NC` techniques.
+- [x] **T025** Author `docs/Phieu_Tong_Hop_Project.md`, `docs/Bao_Cao_Bai_Tap_Lon.md`, and `docs/Huong_Dan_Luyen_The_Bien_Doi.md`, sync Spec-Kit docs, and re-verify compilation + checks.
+- [x] **T026** Add `Db.connectAs`/`Db.defaultAdminUser`, `src/SqlConsoleDao.java`, and Option 3 (`sqlConsoleMenu` + `runSqlRepl` with `psql`-formatted output, `\dt`, `\dv`, `\reset`, `\restore`, `\f`) in `src/App.java`.
+
+## Phase 6: Strict `app_user` Lockdown, Per-Role DB Accounts + RLS, Expanded Fictional Seed Data & Enhanced `psql` Console
+- [x] **T027** Update `sql/02_views_triggers.sql`, `sql/05_roles_security.sql`, and `sql/07_roles_reset.sql` — lock down `app_user` to catalog + `SECURITY DEFINER` gateway/showcase functions (`42501` on direct student/account/grade/tuition/payment/audit queries), add per-role DB logins (`db_student`, `db_lecturer`, `db_academic`, `db_faculty`, `db_finance`, `db_admin`), column-level ACLs hiding `password_hash`, `WITH (security_invoker = true)` views, and PostgreSQL Row-Level Security (`CREATE POLICY`) on 6 sensitive tables.
+- [x] **T028** Expand `sql/04_seed_data.sql` to `15` named fictional students (`sv_son`, `sv_bao`, `sv_cong`, `sv_an`, `sv_binh`, `sv_chi`..`sv_oanh`), `7` named fictional lecturers (`gv001`..`gv007`), `24` HUST courses, `109` sections across `5` semesters (`20241`..`20261`), and `165` bulk students (`180` students total, `1,637` registrations & grades `>= 1,000`), preserving all demo scenarios in `06_demo_reset.sql`.
+- [x] **T029** Upgrade `Db.java` (`connectForRole`), `AuthDao.java` (`fn_authenticate_user`, `bindRoleContext`, `bindConsoleContext`), `RegistrationDao.java` (`fn_section_enrolled_count`), `DemoDao.java` (`fn_demo_*`), `SqlConsoleDao.java` (`\d`, `\d <name>`, `\l`, `\du`, `\dp`, `\df`, `\di`, `\run <son|bao|cong> [N]`), and `App.java` (per-role DB connection switching + Mode 3 role test option).
+- [x] **T030** Add `US-18`, `BR-17`, and `AC-18.1..AC-18.3` to `spec.md`, update Spec-Kit & `docs/`, compile with `-Xlint:all`, and re-run `ParserCheck` + `verify_final_eval.py`.

@@ -229,9 +229,10 @@ public class RegistrationDao {
             }
 
             String sqlDup = """
-                SELECT section_id
-                FROM registrations
-                WHERE student_id = ? AND course_id = ? AND semester_id = ? AND status = 'REGISTERED'
+                SELECT r.section_id
+                FROM registrations r
+                JOIN class_sections cs ON cs.section_id = r.section_id
+                WHERE r.student_id = ? AND cs.course_id = ? AND cs.semester_id = ? AND r.status = 'REGISTERED'
                 LIMIT 1
                 """;
             try (PreparedStatement ps = c.prepareStatement(sqlDup)) {
@@ -253,9 +254,10 @@ public class RegistrationDao {
                   AND NOT EXISTS (
                       SELECT 1
                       FROM registrations r
+                      JOIN class_sections cs ON cs.section_id = r.section_id
                       JOIN grades g ON g.registration_id = r.registration_id
                       WHERE r.student_id = ?
-                        AND r.course_id = cp.prereq_course_id
+                        AND cs.course_id = cp.prereq_course_id
                         AND r.status = 'REGISTERED'
                         AND g.status = 'LOCKED'
                         AND g.letter_grade IS NOT NULL
@@ -288,7 +290,7 @@ public class RegistrationDao {
                 JOIN class_sections cs2 ON cs2.section_id = s2.section_id
                 WHERE s1.section_id = ?
                   AND r.student_id = ?
-                  AND r.semester_id = ?
+                  AND cs2.semester_id = ?
                   AND r.status = 'REGISTERED'
                 LIMIT 1
                 """;
@@ -329,8 +331,9 @@ public class RegistrationDao {
             String sqlCredits = """
                 SELECT COALESCE(SUM(c.credits), 0)
                 FROM registrations r
-                JOIN courses c ON c.course_id = r.course_id
-                WHERE r.student_id = ? AND r.semester_id = ? AND r.status = 'REGISTERED'
+                JOIN class_sections cs ON cs.section_id = r.section_id
+                JOIN courses c ON c.course_id = cs.course_id
+                WHERE r.student_id = ? AND cs.semester_id = ? AND r.status = 'REGISTERED'
                 """;
             try (PreparedStatement ps = c.prepareStatement(sqlCredits)) {
                 ps.setString(1, studentId);
@@ -346,7 +349,7 @@ public class RegistrationDao {
             }
 
             int enrolled;
-            String sqlCount = "SELECT COUNT(*) FROM registrations WHERE section_id = ? AND status = 'REGISTERED'";
+            String sqlCount = "SELECT fn_section_enrolled_count(?)";
             try (PreparedStatement ps = c.prepareStatement(sqlCount)) {
                 ps.setInt(1, sectionId);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -366,15 +369,13 @@ public class RegistrationDao {
 
             int regId;
             String sqlInsert = """
-                INSERT INTO registrations (student_id, section_id, course_id, semester_id, status)
-                VALUES (?, ?, ?, ?, 'REGISTERED')
+                INSERT INTO registrations (student_id, section_id, status)
+                VALUES (?, ?, 'REGISTERED')
                 RETURNING registration_id
                 """;
             try (PreparedStatement ps = c.prepareStatement(sqlInsert)) {
                 ps.setString(1, studentId);
                 ps.setInt(2, sectionId);
-                ps.setString(3, courseId);
-                ps.setString(4, semesterId);
                 try (ResultSet rs = ps.executeQuery()) {
                     rs.next();
                     regId = rs.getInt(1);
@@ -417,10 +418,11 @@ public class RegistrationDao {
             boolean inWindow;
 
             String sqlCheck = """
-                SELECT r.semester_id, r.status, g.status AS grade_status,
+                SELECT cs.semester_id, r.status, g.status AS grade_status,
                        (CURRENT_TIMESTAMP BETWEEN s.reg_start AND s.reg_end) AS in_window
                 FROM registrations r
-                JOIN semesters s ON s.semester_id = r.semester_id
+                JOIN class_sections cs ON cs.section_id = r.section_id
+                JOIN semesters s ON s.semester_id = cs.semester_id
                 LEFT JOIN grades g ON g.registration_id = r.registration_id
                 WHERE r.registration_id = ? AND r.student_id = ?
                 FOR UPDATE OF r

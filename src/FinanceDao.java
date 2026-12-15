@@ -44,7 +44,10 @@ public class FinanceDao {
             List<String> students = new ArrayList<>();
             String sqlStudents = """
                 SELECT DISTINCT student_id FROM (
-                    SELECT student_id FROM registrations WHERE semester_id = ?
+                    SELECT r.student_id
+                    FROM registrations r
+                    JOIN class_sections cs ON cs.section_id = r.section_id
+                    WHERE cs.semester_id = ?
                     UNION
                     SELECT student_id FROM tuitions WHERE semester_id = ?
                 ) s

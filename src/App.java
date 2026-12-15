@@ -1,3 +1,4 @@
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -12,41 +13,336 @@ public class App {
 
     public static void main(String[] args) {
         try (Connection c = Db.connect()) {
-            System.out.println("Connected as " + c.getMetaData().getUserName());
+            System.out.println("Connected as gateway " + c.getMetaData().getUserName());
             AuthDao authDao = new AuthDao(c);
-            AcademicDao academicDao = new AcademicDao(c);
-            RegistrationDao regDao = new RegistrationDao(c);
-            GradeDao gradeDao = new GradeDao(c);
-            FinanceDao financeDao = new FinanceDao(c);
-            AdminDao adminDao = new AdminDao(c);
+            DemoDao demoDao = new DemoDao(c);
 
             while (true) {
                 System.out.println("\n===== HUST ACADEMIC MANAGEMENT SYSTEM (QLDT) =====");
-                String username = readLine("Username (empty to exit): ");
-                if (username.isEmpty()) {
+                System.out.println("1. Login by role (switches to per-role PostgreSQL account + RLS)");
+                System.out.println("2. Presentation showcase queries (run >= 3 queries on Terminal)");
+                System.out.println("3. Interactive SQL console (psql-style + Restore original data)");
+                System.out.println("0. Exit");
+                int mainChoice = readInt("Choose: ");
+                if (mainChoice == 0) {
                     System.out.println("Bye");
                     return;
                 }
+                if (mainChoice == 2) {
+                    showcaseMenu(demoDao);
+                    continue;
+                }
+                if (mainChoice == 3) {
+                    sqlConsoleMenu(c);
+                    continue;
+                }
+                if (mainChoice != 1) {
+                    System.out.println("Invalid choice");
+                    continue;
+                }
+                String username = readLine("Username: ");
                 String password = readLine("Password: ");
                 UserSession session = authDao.login(username, password);
                 if (session == null) {
                     System.out.println("Invalid credentials or inactive account");
                     continue;
                 }
-                System.out.println("Logged in: " + session);
-                switch (session.roleName()) {
-                    case "STUDENT" -> studentMenu(session, regDao, gradeDao, financeDao);
-                    case "LECTURER" -> lecturerMenu(session, gradeDao);
-                    case "ACADEMIC_AFFAIRS", "FACULTY_STAFF" -> academicMenu(session, academicDao, gradeDao);
-                    case "FINANCE" -> financeMenu(session, academicDao, financeDao);
-                    case "ADMIN" -> adminMenu(session, adminDao);
-                    default -> System.out.println("Unsupported role: " + session.roleName());
+                try (Connection roleConn = Db.connectForRole(session.roleName())) {
+                    AuthDao.bindRoleContext(roleConn, session);
+                    System.out.println("Logged in: " + session + " [DB role: " + roleConn.getMetaData().getUserName() + "]");
+                    switch (session.roleName()) {
+                        case "STUDENT" -> studentMenu(
+                            session,
+                            new RegistrationDao(roleConn),
+                            new GradeDao(roleConn),
+                            new FinanceDao(roleConn));
+                        case "LECTURER" -> lecturerMenu(session, new GradeDao(roleConn));
+                        case "ACADEMIC_AFFAIRS", "FACULTY_STAFF" -> academicMenu(
+                            session,
+                            new AcademicDao(roleConn),
+                            new GradeDao(roleConn));
+                        case "FINANCE" -> financeMenu(
+                            session,
+                            new AcademicDao(roleConn),
+                            new FinanceDao(roleConn));
+                        case "ADMIN" -> adminMenu(session, new AdminDao(roleConn));
+                        default -> System.out.println("Unsupported role: " + session.roleName());
+                    }
                 }
-                authDao.clearSessionUser();
             }
         } catch (SQLException e) {
             System.out.println("Cannot connect: " + e.getMessage());
         }
+    }
+
+    private static void showcaseMenu(DemoDao demoDao) {
+        while (true) {
+            System.out.println("\n===== PRESENTATION SHOWCASE QUERIES =====");
+            System.out.println("1. Database scale summary (>= 1,000 rows check)");
+            System.out.println("2. Open class sections overview (semester 20261)");
+            System.out.println("3. Top 10 students by CPA");
+            System.out.println("4. Course grade distribution (semester 20241)");
+            System.out.println("5. Tuition & collection summary by program (semester 20251)");
+            System.out.println("6. Run all 5 showcase queries");
+            System.out.println("0. Back");
+            int choice = readInt("Choose: ");
+            try {
+                switch (choice) {
+                    case 1 -> printLines(demoDao.databaseScaleSummary());
+                    case 2 -> printLines(demoDao.topOpenSections(readLine("semester_id (e.g. 20261): ")));
+                    case 3 -> printLines(demoDao.topStudentsByCpa(10));
+                    case 4 -> printLines(demoDao.courseGradeDistribution(readLine("semester_id (e.g. 20241): ")));
+                    case 5 -> printLines(demoDao.semesterTuitionOverview(readLine("semester_id (e.g. 20251): ")));
+                    case 6 -> {
+                        System.out.println("\n--- Query 1: Database Scale Summary ---");
+                        printLines(demoDao.databaseScaleSummary());
+                        System.out.println("\n--- Query 2: Open Class Sections (20261) ---");
+                        printLines(demoDao.topOpenSections("20261"));
+                        System.out.println("\n--- Query 3: Top 10 Students by CPA ---");
+                        printLines(demoDao.topStudentsByCpa(10));
+                        System.out.println("\n--- Query 4: Course Grade Distribution (20241) ---");
+                        printLines(demoDao.courseGradeDistribution("20241"));
+                        System.out.println("\n--- Query 5: Tuition Summary by Program (20251) ---");
+                        printLines(demoDao.semesterTuitionOverview("20251"));
+                    }
+                    case 0 -> { return; }
+                    default -> System.out.println("Invalid choice");
+                }
+            } catch (SQLException e) {
+                printSqlError(e);
+            }
+        }
+    }
+
+    private static void sqlConsoleMenu(Connection appConn) {
+        while (true) {
+            System.out.println("\n===== SQL CONSOLE CONNECTION =====");
+            System.out.println("1. Connect as postgres / custom DB user (full SQL, DDL/DML, \\run, \\restore)");
+            System.out.println("2. Use current app_user gateway (least-privilege mode: blocks students/user_accounts)");
+            System.out.println("3. Connect as a per-role DB account (db_student/db_lecturer/... + RLS test)");
+            System.out.println("0. Back");
+            int choice = readInt("Choose: ");
+            if (choice == 0) {
+                return;
+            }
+            if (choice == 2) {
+                runSqlRepl(appConn);
+                continue;
+            }
+            if (choice == 3) {
+                connectRoleConsole();
+                continue;
+            }
+            if (choice != 1) {
+                System.out.println("Invalid choice");
+                continue;
+            }
+            String defaultAdmin = Db.defaultAdminUser();
+            String dbUser = readLine("DB username [" + defaultAdmin + "]: ");
+            if (dbUser.isEmpty()) {
+                dbUser = defaultAdmin;
+            }
+            String dbPass = readLine("DB password: ");
+            if (dbPass.isEmpty()) {
+                String envPass = System.getenv("DB_ADMIN_PASS");
+                if (envPass != null) {
+                    dbPass = envPass;
+                }
+            }
+            try (Connection adminConn = Db.connectAs(dbUser, dbPass)) {
+                runSqlRepl(adminConn);
+            } catch (SQLException e) {
+                printSqlError(e);
+            }
+        }
+    }
+
+    private static void connectRoleConsole() {
+        System.out.println("Roles: 1=STUDENT (db_student) | 2=LECTURER (db_lecturer) | 3=ACADEMIC_AFFAIRS (db_academic)");
+        System.out.println("       4=FACULTY_STAFF (db_faculty) | 5=FINANCE (db_finance) | 6=ADMIN (db_admin)");
+        int rChoice = readInt("Role (1-6): ");
+        String roleName = switch (rChoice) {
+            case 1 -> "STUDENT";
+            case 2 -> "LECTURER";
+            case 3 -> "ACADEMIC_AFFAIRS";
+            case 4 -> "FACULTY_STAFF";
+            case 5 -> "FINANCE";
+            case 6 -> "ADMIN";
+            default -> "";
+        };
+        if (roleName.isEmpty()) {
+            System.out.println("Invalid role");
+            return;
+        }
+        try (Connection roleConn = Db.connectForRole(roleName)) {
+            if ("STUDENT".equals(roleName)) {
+                String sid = readLine("Bind app.current_student_id (e.g. 202417193, empty=none): ");
+                AuthDao.bindConsoleContext(roleConn, sid, "");
+            } else if ("LECTURER".equals(roleName)) {
+                String lid = readLine("Bind app.current_lecturer_id (e.g. GV001, empty=none): ");
+                AuthDao.bindConsoleContext(roleConn, "", lid);
+            }
+            runSqlRepl(roleConn);
+        } catch (SQLException e) {
+            printSqlError(e);
+        }
+    }
+
+    private static void runSqlRepl(Connection conn) {
+        SqlConsoleDao dao = new SqlConsoleDao(conn);
+        String userName = "";
+        try {
+            userName = conn.getMetaData().getUserName();
+        } catch (SQLException e) {
+            printSqlError(e);
+        }
+        System.out.println("\nConnected to Interactive SQL Console as: " + userName);
+        printConsoleHelp();
+        StringBuilder buffer = new StringBuilder();
+        while (true) {
+            System.out.print(buffer.isEmpty() ? userName + "@academic_mgmt=> " : userName + "@academic_mgmt-> ");
+            if (!in.hasNextLine()) {
+                return;
+            }
+            String rawLine = in.nextLine();
+            String trimmed = rawLine.trim();
+            if (buffer.isEmpty()) {
+                if (trimmed.isEmpty()) {
+                    continue;
+                }
+                if (trimmed.equals("\\q")) {
+                    return;
+                }
+                if (trimmed.equals("\\h") || trimmed.equals("\\?")) {
+                    printConsoleHelp();
+                    continue;
+                }
+                if (trimmed.equals("\\c")) {
+                    buffer.setLength(0);
+                    continue;
+                }
+                try {
+                    if (trimmed.equals("\\d")) {
+                        dao.listRelations().forEach(System.out::println);
+                        continue;
+                    }
+                    if (trimmed.startsWith("\\d ") || trimmed.startsWith("\\d+ ")) {
+                        int sp = trimmed.indexOf(' ');
+                        dao.describeRelation(trimmed.substring(sp + 1)).forEach(System.out::println);
+                        continue;
+                    }
+                    if (trimmed.equals("\\dt")) {
+                        dao.listTables().forEach(System.out::println);
+                        continue;
+                    }
+                    if (trimmed.equals("\\dv")) {
+                        dao.listViews().forEach(System.out::println);
+                        continue;
+                    }
+                    if (trimmed.equals("\\di")) {
+                        dao.listIndexes().forEach(System.out::println);
+                        continue;
+                    }
+                    if (trimmed.equals("\\df")) {
+                        dao.listRoutines().forEach(System.out::println);
+                        continue;
+                    }
+                    if (trimmed.equals("\\du")) {
+                        dao.listRolesInfo().forEach(System.out::println);
+                        continue;
+                    }
+                    if (trimmed.equals("\\l")) {
+                        dao.listDatabases().forEach(System.out::println);
+                        continue;
+                    }
+                    if (trimmed.equals("\\dp")) {
+                        dao.listPrivileges("").forEach(System.out::println);
+                        continue;
+                    }
+                    if (trimmed.startsWith("\\dp ")) {
+                        dao.listPrivileges(trimmed.substring(4)).forEach(System.out::println);
+                        continue;
+                    }
+                    if (trimmed.startsWith("\\run ")) {
+                        handleRunCommand(dao, trimmed.substring(5).trim());
+                        continue;
+                    }
+                    if (trimmed.equals("\\reset")) {
+                        dao.resetDemoData().forEach(System.out::println);
+                        continue;
+                    }
+                    if (trimmed.equals("\\restore")) {
+                        dao.restoreOriginalData().forEach(System.out::println);
+                        continue;
+                    }
+                    if (trimmed.startsWith("\\f ")) {
+                        String filePath = trimmed.substring(3).trim();
+                        dao.executeScriptFile(filePath).forEach(System.out::println);
+                        continue;
+                    }
+                } catch (SQLException e) {
+                    printSqlError(e);
+                    continue;
+                } catch (IOException e) {
+                    System.out.println("File error: " + e.getMessage());
+                    continue;
+                }
+            } else if (trimmed.equals("\\c")) {
+                buffer.setLength(0);
+                System.out.println("Buffer cleared.");
+                continue;
+            } else if (trimmed.equals("\\q")) {
+                return;
+            }
+
+            if (!buffer.isEmpty()) {
+                buffer.append('\n');
+            }
+            buffer.append(rawLine);
+
+            if (SqlConsoleDao.isStatementComplete(buffer.toString())) {
+                String script = buffer.toString();
+                buffer.setLength(0);
+                try {
+                    for (String stmt : SqlConsoleDao.splitSqlStatements(script)) {
+                        dao.executeSql(stmt).forEach(System.out::println);
+                    }
+                } catch (SQLException e) {
+                    printSqlError(e);
+                }
+            }
+        }
+    }
+
+    private static void handleRunCommand(SqlConsoleDao dao, String arg) throws SQLException, IOException {
+        String[] parts = arg.split("\\s+");
+        if (parts.length == 1 && !parts[0].isEmpty()) {
+            dao.listIndividualQueries(parts[0]).forEach(System.out::println);
+            return;
+        }
+        if (parts.length == 2) {
+            try {
+                int qNo = Integer.parseInt(parts[1]);
+                dao.runIndividualQuery(parts[0], qNo).forEach(System.out::println);
+                return;
+            } catch (NumberFormatException e) {
+                System.out.println("Question number must be an integer 1..20");
+                return;
+            }
+        }
+        System.out.println("Usage: \\run <son|bao|cong> [1..20]");
+    }
+
+    private static void printConsoleHelp() {
+        System.out.println("Commands:");
+        System.out.println("  <SQL>;                 Execute any SQL ending with ';' (supports multi-line & $$ blocks)");
+        System.out.println("  \\d [name]              List all relations or inspect table/view columns, keys, triggers & RLS");
+        System.out.println("  \\dt | \\dv | \\di | \\df  List tables, views, indexes, or functions/procedures");
+        System.out.println("  \\l  | \\du | \\dp [tbl]  List databases, roles, or table/column ACLs & RLS status");
+        System.out.println("  \\run <son|bao|cong> [N] List or run individual Q1..Q20 from sql/individual/");
+        System.out.println("  \\reset | \\restore      Reset demo state (06_demo_reset) or restore all seed data (04_seed_data)");
+        System.out.println("  \\f <path>              Execute a .sql script file");
+        System.out.println("  \\c | \\h | \\q           Clear buffer | Help | Quit console");
     }
 
     private static void studentMenu(UserSession session, RegistrationDao regDao, GradeDao gradeDao, FinanceDao financeDao) {

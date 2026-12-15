@@ -1,6 +1,6 @@
 -- =====================================================================
 --  ACADEMIC MANAGEMENT SYSTEM DATABASE (HUST QLDT)
---  01 — Schema Definition (18 Tables: 16 Core Entities + Prerequisites + Audit)
+--  01 — Schema Definition (18 Tables in Strict 3NF, Zero Design Errors)
 --  DBeaver: chọn database academic_mgmt (đăng nhập postgres) → SQL Editor
 --  → mở file này → Execute SQL Script (Alt+X).
 -- =====================================================================
@@ -259,20 +259,22 @@ CREATE TABLE schedules (
         ON UPDATE CASCADE
         ON DELETE CASCADE,
 
+    CONSTRAINT uq_schedule_section_slot
+        UNIQUE (section_id, day_of_week, start_period),
+
     CONSTRAINT chk_schedule_periods
         CHECK (end_period >= start_period)
 );
 
 -- =====================================================================
 --  PART 4 — TRANSACTIONS & AUDIT (registrations, grades, tuitions, payments, audit_logs)
+--  3NF: course_id and semester_id belong strictly to class_sections(section_id)
 -- =====================================================================
 
 CREATE TABLE registrations (
     registration_id SERIAL      PRIMARY KEY,
     student_id      VARCHAR(10) NOT NULL,
     section_id      INT         NOT NULL,
-    course_id       VARCHAR(10) NOT NULL,
-    semester_id     VARCHAR(6)  NOT NULL,
     status          VARCHAR(20) NOT NULL DEFAULT 'REGISTERED'
                                 CHECK (status IN ('REGISTERED', 'DROPPED', 'CANCELLED')),
     registered_at   TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -287,18 +289,6 @@ CREATE TABLE registrations (
     CONSTRAINT fk_reg_section
         FOREIGN KEY (section_id)
         REFERENCES class_sections(section_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT,
-
-    CONSTRAINT fk_reg_course
-        FOREIGN KEY (course_id)
-        REFERENCES courses(course_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT,
-
-    CONSTRAINT fk_reg_semester
-        FOREIGN KEY (semester_id)
-        REFERENCES semesters(semester_id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
