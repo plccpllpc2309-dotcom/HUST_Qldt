@@ -171,7 +171,7 @@ CALL sp_son_update_section_capacity(102, 45);
 SELECT section_id, section_code, max_capacity FROM class_sections WHERE section_id = 102;
 CALL sp_son_update_section_capacity(102, 40);
 
--- Câu 17 | Loại: NC - Trigger [Nhóm B] | Yêu cầu: Tạo trigger trg_son_check_prereq_exists trên bảng course_prerequisites ngăn chặn chèn chu trình tiên quyết trực tiếp hai chiều (A yêu cầu B khi B đã yêu cầu A) và chạy khối lệnh minh chứng trigger kích hoạt.
+-- Câu 17 | Loại: NC - Trigger [Nhóm B] | Yêu cầu: Tạo trigger trg_son_check_prereq_cycle trên bảng course_prerequisites ngăn chặn chèn chu trình tiên quyết trực tiếp hai chiều (A yêu cầu B khi B đã yêu cầu A) và chạy khối lệnh minh chứng trigger kích hoạt.
 CREATE OR REPLACE FUNCTION fn_son_no_reverse_prereq()
 RETURNS TRIGGER AS $$
 BEGIN

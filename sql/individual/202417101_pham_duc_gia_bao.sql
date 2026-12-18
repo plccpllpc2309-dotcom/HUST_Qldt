@@ -266,7 +266,7 @@ END $$;
 
 SELECT registration_id, midterm_score, final_score, total_score FROM grades WHERE registration_id = 13;
 
--- Câu 19 | Loại: NC - Role/Permission [Nhóm B] | Yêu cầu: Tạo role role_bao_grader chỉ cho phép giảng viên xem rosters (SELECT trên vw_student_transcript) và cập nhật điểm thành phần trên grades, sau đó thu hồi quyền UPDATE(locked_by) nếu có và kiểm tra bằng information_schema.role_table_grants.
+-- Câu 19 | Loại: NC - Role/Permission [Nhóm B] | Yêu cầu: Tạo role role_bao_grader, cấp quyền SELECT trên vw_student_transcript và grades, cấp quyền UPDATE trên các cột điểm thành phần của grades và tạm cấp DELETE trên grades rồi thu hồi quyền DELETE, sau đó kiểm tra lại bằng information_schema.role_table_grants và information_schema.column_privileges.
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'role_bao_grader') THEN
@@ -276,11 +276,18 @@ END $$;
 
 GRANT SELECT ON vw_student_transcript, grades TO role_bao_grader;
 GRANT UPDATE (midterm_score, final_score, status) ON grades TO role_bao_grader;
+GRANT DELETE ON grades TO role_bao_grader;
+REVOKE DELETE ON grades FROM role_bao_grader;
 
 SELECT grantee, table_name, privilege_type
 FROM   information_schema.role_table_grants
 WHERE  grantee = 'role_bao_grader'
 ORDER  BY table_name, privilege_type;
+
+SELECT grantee, table_name, column_name, privilege_type
+FROM   information_schema.column_privileges
+WHERE  grantee = 'role_bao_grader' AND table_name = 'grades'
+ORDER  BY column_name, privilege_type;
 
 -- Câu 20 | Loại: NC - Backup/Restore [Nhóm B] | Yêu cầu: Sao lưu bảng danh mục không khóa ngoại 'faculties' từ CSDL academic_mgmt ra file faculties_backup.sql, khôi phục vào CSDL rỗng 'kiemtra' và kiểm tra lại số dòng.
 -- Lệnh chạy trên Terminal (PowerShell / cmd):

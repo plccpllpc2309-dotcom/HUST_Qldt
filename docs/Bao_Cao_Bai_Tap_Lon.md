@@ -409,7 +409,7 @@ CALL sp_son_update_section_capacity(102, 40);
 
 #### Câu 17 — `NC - Trigger [Nhóm B]`
 
-- **Mô tả yêu cầu**: Tạo trigger trg_son_check_prereq_exists trên bảng course_prerequisites ngăn chặn chèn chu trình tiên quyết trực tiếp hai chiều (A yêu cầu B khi B đã yêu cầu A) và chạy khối lệnh minh chứng trigger kích hoạt.
+- **Mô tả yêu cầu**: Tạo trigger trg_son_check_prereq_cycle trên bảng course_prerequisites ngăn chặn chèn chu trình tiên quyết trực tiếp hai chiều (A yêu cầu B khi B đã yêu cầu A) và chạy khối lệnh minh chứng trigger kích hoạt.
 
 ```sql
 CREATE OR REPLACE FUNCTION fn_son_no_reverse_prereq()
@@ -893,7 +893,7 @@ SELECT registration_id, midterm_score, final_score, total_score FROM grades WHER
 
 #### Câu 19 — `NC - Role/Permission [Nhóm B]`
 
-- **Mô tả yêu cầu**: Tạo role role_bao_grader chỉ cho phép giảng viên xem rosters (SELECT trên vw_student_transcript) và cập nhật điểm thành phần trên grades, sau đó thu hồi quyền UPDATE(locked_by) nếu có và kiểm tra bằng information_schema.role_table_grants.
+- **Mô tả yêu cầu**: Tạo role role_bao_grader, cấp quyền SELECT trên vw_student_transcript và grades, cấp quyền UPDATE trên các cột điểm thành phần của grades và tạm cấp DELETE trên grades rồi thu hồi quyền DELETE, sau đó kiểm tra lại bằng information_schema.role_table_grants và information_schema.column_privileges.
 
 ```sql
 DO $$
@@ -905,11 +905,18 @@ END $$;
 
 GRANT SELECT ON vw_student_transcript, grades TO role_bao_grader;
 GRANT UPDATE (midterm_score, final_score, status) ON grades TO role_bao_grader;
+GRANT DELETE ON grades TO role_bao_grader;
+REVOKE DELETE ON grades FROM role_bao_grader;
 
 SELECT grantee, table_name, privilege_type
 FROM   information_schema.role_table_grants
 WHERE  grantee = 'role_bao_grader'
 ORDER  BY table_name, privilege_type;
+
+SELECT grantee, table_name, column_name, privilege_type
+FROM   information_schema.column_privileges
+WHERE  grantee = 'role_bao_grader' AND table_name = 'grades'
+ORDER  BY column_name, privilege_type;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 19 tại đây]*
@@ -1302,7 +1309,7 @@ WHERE  student_id = '202410001' AND semester_id = '20251';
 
 #### Câu 19 — `NC - Role/Permission [Nhóm B]`
 
-- **Mô tả yêu cầu**: Tạo role role_cong_cashier, cấp quyền SELECT trên tuitions, payments và INSERT trên payments, sau đó thu hồi SELECT trên audit_logs (nếu có) và kiểm tra quyền qua information_schema.role_table_grants.
+- **Mô tả yêu cầu**: Tạo role role_cong_cashier, cấp quyền SELECT trên tuitions, semesters, payments và INSERT trên payments, tạm cấp rồi thu hồi SELECT trên audit_logs và kiểm tra quyền qua information_schema.role_table_grants.
 
 ```sql
 DO $$

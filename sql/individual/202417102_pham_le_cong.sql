@@ -254,7 +254,7 @@ SELECT student_id, semester_id, total_amount, paid_amount, status
 FROM   tuitions
 WHERE  student_id = '202410001' AND semester_id = '20251';
 
--- Câu 19 | Loại: NC - Role/Permission [Nhóm B] | Yêu cầu: Tạo role role_cong_cashier, cấp quyền SELECT trên tuitions, payments và INSERT trên payments, sau đó thu hồi SELECT trên audit_logs (nếu có) và kiểm tra quyền qua information_schema.role_table_grants.
+-- Câu 19 | Loại: NC - Role/Permission [Nhóm B] | Yêu cầu: Tạo role role_cong_cashier, cấp quyền SELECT trên tuitions, semesters, payments và INSERT trên payments, tạm cấp rồi thu hồi SELECT trên audit_logs và kiểm tra quyền qua information_schema.role_table_grants.
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'role_cong_cashier') THEN
