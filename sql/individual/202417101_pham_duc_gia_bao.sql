@@ -1,15 +1,4 @@
--- =====================================================================
---  DANH SÁCH 20 CÂU LỆNH CÁ NHÂN — PHẠM ĐỨC GIA BẢO (MSSV: 202417101)
---  Phân hệ phụ trách: Chương trình đào tạo, Sinh viên, Giảng viên,
---  Đăng ký học phần, Điểm số & GPA/CPA
---  (10 câu Cơ bản: 7 SELECT + 3 INSERT/UPDATE/DELETE; 10 câu Nâng cao đủ 10 kỹ thuật)
--- =====================================================================
-
--- =====================================================================
---  PHẦN 1 — 10 CÂU CƠ BẢN (CB)
--- =====================================================================
-
--- Câu 1 | Loại: CB (SELECT) | Yêu cầu: Liệt kê danh sách sinh viên khóa K69 thuộc ngành Global ICT (IT-E7), gồm MSSV, họ tên, ngày sinh, giới tính và trạng thái học vụ.
+-- Cau 1 | CB (SELECT) | Liet ke SV K69 nganh ICT (IT-E7)
 SELECT s.student_id, u.full_name, s.dob, s.gender, s.academic_status, p.program_code
 FROM   students s
 JOIN   user_accounts u ON u.user_id    = s.user_id
@@ -18,14 +7,14 @@ WHERE  s.cohort = 'K69'
   AND  p.program_code = 'IT-E7'
 ORDER  BY s.student_id;
 
--- Câu 2 | Loại: CB (SELECT) | Yêu cầu: Đếm số lượng sinh viên đang theo học theo từng chương trình đào tạo và từng khóa (cohort).
+-- Cau 2 | CB (SELECT) | Dem so SV theo chuong trinh dao tao va khoa
 SELECT p.program_code, p.program_name, s.cohort, COUNT(*) AS so_sinh_vien
 FROM   students s
 JOIN   programs p ON p.program_id = s.program_id
 GROUP  BY p.program_code, p.program_name, s.cohort
 ORDER  BY p.program_code, s.cohort;
 
--- Câu 3 | Loại: CB (SELECT) | Yêu cầu: Liệt kê các lượt đăng ký học phần còn hiệu lực (REGISTERED) trong học kỳ 20261 kèm tên sinh viên, mã lớp và mã học phần.
+-- Cau 3 | CB (SELECT) | Liet ke dang ky hieu luc ky 20261
 SELECT r.registration_id, r.student_id, u.full_name, cs.section_code, cs.course_id, r.registered_at
 FROM   registrations r
 JOIN   students s        ON s.student_id  = r.student_id
@@ -36,7 +25,7 @@ WHERE  cs.semester_id = '20261'
 ORDER  BY r.registration_id
 LIMIT  30;
 
--- Câu 4 | Loại: CB (SELECT) | Yêu cầu: Tính điểm trung bình tổng kết (thang 10) và số sinh viên đạt điểm A hoặc A+ của từng học phần trong học kỳ 20241.
+-- Cau 4 | CB (SELECT) | Diem TB va so diem A/A+ theo hoc phan ky 20241
 SELECT cs.course_id, c.course_name,
        COUNT(*) AS so_sv_co_diem,
        ROUND(AVG(g.total_score), 2) AS diem_tb,
@@ -50,7 +39,7 @@ WHERE  cs.semester_id = '20241'
 GROUP  BY cs.course_id, c.course_name
 ORDER  BY diem_tb DESC;
 
--- Câu 5 | Loại: CB (SELECT) | Yêu cầu: Liệt kê các giảng viên có từ 2 lớp học phần trở lên được phân công giảng dạy (dùng GROUP BY và HAVING).
+-- Cau 5 | CB (SELECT) | Giang vien day tu 2 lop tro len
 SELECT l.lecturer_id, u.full_name, l.title, f.faculty_code, COUNT(cs.section_id) AS so_lop_day
 FROM   lecturers l
 JOIN   user_accounts u   ON u.user_id    = l.user_id
@@ -60,7 +49,7 @@ GROUP  BY l.lecturer_id, u.full_name, l.title, f.faculty_code
 HAVING COUNT(cs.section_id) >= 2
 ORDER  BY so_lop_day DESC, l.lecturer_id;
 
--- Câu 6 | Loại: CB (SELECT) | Yêu cầu: Tìm top 10 sinh viên có điểm tổng kết cao nhất ở học phần 'IT3292' trong các học kỳ đã khóa điểm.
+-- Cau 6 | CB (SELECT) | Top 10 SV diem cao nhat mon IT3292
 SELECT r.student_id, u.full_name, cs.semester_id, g.midterm_score, g.final_score, g.total_score, g.letter_grade
 FROM   grades g
 JOIN   registrations r   ON r.registration_id = g.registration_id
@@ -72,7 +61,7 @@ WHERE  cs.course_id = 'IT3292'
 ORDER  BY g.total_score DESC, g.final_score DESC
 LIMIT  10;
 
--- Câu 7 | Loại: CB (SELECT) | Yêu cầu: Thống kê tổng số tín chỉ đang đăng ký của từng sinh viên trong học kỳ 20261 và chỉ hiển thị những sinh viên đăng ký từ 3 tín chỉ trở lên.
+-- Cau 7 | CB (SELECT) | Tong tin chi dang ky ky 20261 (>= 3 TC)
 SELECT r.student_id, u.full_name, SUM(c.credits) AS tong_tin_chi, COUNT(*) AS so_mon
 FROM   registrations r
 JOIN   class_sections cs ON cs.section_id = r.section_id
@@ -86,24 +75,20 @@ HAVING SUM(c.credits) >= 3
 ORDER  BY tong_tin_chi DESC, r.student_id
 LIMIT  30;
 
--- Câu 8 | Loại: CB (INSERT) | Yêu cầu: Ghi nhận một lượt đăng ký thử nghiệm cho sinh viên '202417102' vào lớp mở '104' hoặc '102' (chọn lớp 106 - IT3283 trong học kỳ 20261).
+-- Cau 8 | CB (INSERT) | Them dang ky thu nghiem SV 202417102 lop 106
 INSERT INTO registrations (student_id, section_id, status)
 VALUES ('202417102', 106, 'REGISTERED');
 
--- Câu 9 | Loại: CB (UPDATE) | Yêu cầu: Cập nhật trạng thái lượt đăng ký thử nghiệm của sinh viên '202417102' ở lớp 106 sang 'DROPPED'.
+-- Cau 9 | CB (UPDATE) | Doi trang thai dang ky thu nghiem sang DROPPED
 UPDATE registrations
 SET    status = 'DROPPED'
 WHERE  student_id = '202417102' AND section_id = 106 AND status = 'REGISTERED';
 
--- Câu 10 | Loại: CB (DELETE) | Yêu cầu: Xóa bản ghi đăng ký thử nghiệm của sinh viên '202417102' ở lớp 106 (đã DROPPED) khỏi bảng registrations.
+-- Cau 10 | CB (DELETE) | Xoa dang ky thu nghiem da DROPPED
 DELETE FROM registrations
 WHERE  student_id = '202417102' AND section_id = 106 AND status = 'DROPPED';
 
--- =====================================================================
---  PHẦN 2 — 10 CÂU NÂNG CAO (NC — Đủ 10 kỹ thuật)
--- =====================================================================
-
--- Câu 11 | Loại: NC - Truy vấn lồng (Subquery) [Nhóm A] | Yêu cầu: Tìm danh sách các sinh viên chưa đăng ký bất kỳ lớp học phần nào trong học kỳ 20261.
+-- Cau 11 | NC (Subquery) | Tim SV chua dang ky lop nao ky 20261
 SELECT s.student_id, u.full_name, p.program_code, s.cohort
 FROM   students s
 JOIN   user_accounts u ON u.user_id    = s.user_id
@@ -118,7 +103,7 @@ WHERE  s.student_id NOT IN (
 ORDER  BY s.student_id
 LIMIT  30;
 
--- Câu 12 | Loại: NC - CTE (WITH) [Nhóm A] | Yêu cầu: Dùng CTE tính GPA học kỳ 20241 của từng sinh viên và liệt kê top 15 sinh viên có GPA cao nhất từ 3.20 trở lên.
+-- Cau 12 | NC (CTE) | Top 15 SV co GPA ky 20241 >= 3.20
 WITH gpa_20241 AS (
     SELECT r.student_id,
            SUM(c.credits) AS tong_tin_chi,
@@ -141,7 +126,7 @@ WHERE  t.gpa >= 3.20
 ORDER  BY t.gpa DESC, t.student_id
 LIMIT  15;
 
--- Câu 13 | Loại: NC - View [Nhóm A] | Yêu cầu: Tạo view vw_bao_student_debt_credits liệt kê số tín chỉ đang nợ (điểm F đã khóa) của từng sinh viên, rồi truy vấn những sinh viên có nợ tín chỉ.
+-- Cau 13 | NC (View) | Tao view so tin chi no (diem F) cua tung SV
 CREATE OR REPLACE VIEW vw_bao_student_debt_credits AS
 SELECT s.student_id,
        u.full_name,
@@ -158,7 +143,7 @@ GROUP  BY s.student_id, u.full_name, p.program_code;
 
 SELECT * FROM vw_bao_student_debt_credits WHERE tin_chi_no > 0 ORDER BY tin_chi_no DESC, student_id LIMIT 20;
 
--- Câu 14 | Loại: NC - Index [Nhóm A] | Yêu cầu: Tạo partial index idx_bao_grades_locked_letter trên bảng grades(letter_grade) WHERE status = 'LOCKED', kiểm tra trong pg_indexes và đo kế hoạch thực thi bằng EXPLAIN ANALYZE.
+-- Cau 14 | NC (Index) | Tao partial index tren grades(letter_grade) da khoa
 CREATE INDEX IF NOT EXISTS idx_bao_grades_locked_letter
     ON grades (letter_grade)
     WHERE status = 'LOCKED';
@@ -170,7 +155,7 @@ WHERE  tablename = 'grades' AND indexname = 'idx_bao_grades_locked_letter';
 EXPLAIN ANALYZE
 SELECT COUNT(*) FROM grades WHERE status = 'LOCKED' AND letter_grade = 'F';
 
--- Câu 15 | Loại: NC - Function [Nhóm B] | Yêu cầu: Viết hàm fn_bao_get_student_cpa(p_student_id) nhận MSSV làm tham số, trả về điểm CPA tích lũy hiện tại của sinh viên đó và gọi kiểm tra.
+-- Cau 15 | NC (Function) | Ham lay CPA tich luy theo MSSV
 CREATE OR REPLACE FUNCTION fn_bao_get_student_cpa(p_student_id VARCHAR)
 RETURNS NUMERIC(3,2) AS $$
 DECLARE
@@ -188,7 +173,7 @@ FROM   students s
 WHERE  s.student_id IN ('202417193', '202417101', '202417102', '202410002')
 ORDER  BY s.student_id;
 
--- Câu 16 | Loại: NC - Procedure [Nhóm B] | Yêu cầu: Viết stored procedure sp_bao_update_student_credit_limit(p_student_id, p_new_limit) cập nhật giới hạn tín chỉ đăng ký cho sinh viên (kiểm tra trong khoảng 12..28), gọi bằng CALL và kiểm tra kết quả rồi khôi phục.
+-- Cau 16 | NC (Procedure) | Cap nhat gioi han tin chi SV (12..28)
 CREATE OR REPLACE PROCEDURE sp_bao_update_student_credit_limit(
     p_student_id VARCHAR,
     p_new_limit  INT
@@ -211,7 +196,7 @@ CALL sp_bao_update_student_credit_limit('202417102', 26);
 SELECT student_id, max_credits_allowed FROM students WHERE student_id = '202417102';
 CALL sp_bao_update_student_credit_limit('202417102', 24);
 
--- Câu 17 | Loại: NC - Trigger [Nhóm B] | Yêu cầu: Tạo trigger trg_bao_prevent_dismissed_reg trên registrations chặn sinh viên có academic_status = 'DISMISSED' đăng ký lớp mới và chạy khối lệnh minh họa trigger kích hoạt.
+-- Cau 17 | NC (Trigger) | Chan SV bi DISMISSED dang ky lop moi
 CREATE OR REPLACE FUNCTION fn_bao_check_student_active_reg()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -246,7 +231,7 @@ BEGIN
     UPDATE students SET academic_status = 'ACTIVE' WHERE student_id = '202417102';
 END $$;
 
--- Câu 18 | Loại: NC - Transaction [Nhóm B] | Yêu cầu: Viết giao dịch cập nhật điểm nháp và hủy bằng ROLLBACK, đồng thời minh họa kiểm tra điều kiện trong khối DO dùng RAISE EXCEPTION khi điểm vượt thang 10.
+-- Cau 18 | NC (Transaction) | Test ROLLBACK va RAISE EXCEPTION khi diem ngoai [0, 10]
 BEGIN;
 UPDATE grades SET final_score = 9.0 WHERE registration_id = 13;
 SELECT registration_id, midterm_score, final_score, total_score FROM grades WHERE registration_id = 13;
@@ -266,7 +251,7 @@ END $$;
 
 SELECT registration_id, midterm_score, final_score, total_score FROM grades WHERE registration_id = 13;
 
--- Câu 19 | Loại: NC - Role/Permission [Nhóm B] | Yêu cầu: Tạo role role_bao_grader chỉ cho phép giảng viên xem rosters (SELECT trên vw_student_transcript) và cập nhật điểm thành phần trên grades, sau đó thu hồi quyền UPDATE(locked_by) nếu có và kiểm tra bằng information_schema.role_table_grants.
+-- Cau 19 | NC (Role) | Tao role_bao_grader va phan quyen nhap diem
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'role_bao_grader') THEN
@@ -282,8 +267,8 @@ FROM   information_schema.role_table_grants
 WHERE  grantee = 'role_bao_grader'
 ORDER  BY table_name, privilege_type;
 
--- Câu 20 | Loại: NC - Backup/Restore [Nhóm B] | Yêu cầu: Sao lưu bảng danh mục không khóa ngoại 'faculties' từ CSDL academic_mgmt ra file faculties_backup.sql, khôi phục vào CSDL rỗng 'kiemtra' và kiểm tra lại số dòng.
--- Lệnh chạy trên Terminal (PowerShell / cmd):
+-- Cau 20 | NC (Backup/Restore) | Backup va restore bang faculties sang CSDL kiemtra
+-- Chay tren PowerShell:
 --   pg_dump -U postgres -d academic_mgmt -t faculties -f faculties_backup.sql
 --   psql -U postgres -d kiemtra -f faculties_backup.sql
 --   psql -U postgres -d kiemtra -c "SELECT COUNT(*) AS faculties_restored FROM faculties;"
