@@ -1,11 +1,11 @@
--- =====================================================================
---  ACADEMIC MANAGEMENT SYSTEM DATABASE (HUST QLDT)
---  00 — Create Databases (Run while connected to 'postgres' as superuser)
---  DBeaver: kết nối database postgres (user postgres) → SQL Editor
---  → chạy từng lệnh CREATE DATABASE (tạo cả database 'kiemtra' cho bài thi
---  Backup/Restore theo Checklist Mục 6 của Hướng dẫn đánh giá cuối kỳ).
--- =====================================================================
+CREATE DATABASE academic_mgmt
+    WITH ENCODING 'UTF8'
+         LC_COLLATE 'C'
+         LC_CTYPE 'C'
+         TEMPLATE template0;
 
-CREATE DATABASE academic_mgmt;
-
-CREATE DATABASE kiemtra;
+CREATE DATABASE kiemtra
+    WITH ENCODING 'UTF8'
+         LC_COLLATE 'C'
+         LC_CTYPE 'C'
+         TEMPLATE template0;

@@ -1,10 +1,3 @@
--- =====================================================================
---  ACADEMIC MANAGEMENT SYSTEM DATABASE (HUST QLDT)
---  07 — Reset Roles & RLS Policies (matches w9_trans_reset.sql)
---  DBeaver: chọn database academic_mgmt (đăng nhập postgres) → SQL Editor
---  → mở file này → Execute SQL Script (Alt+X).
---  Chỉ chạy khi muốn xóa toàn bộ role và policy RLS để chạy lại 05_roles_security.sql.
--- =====================================================================
 SET client_min_messages = warning;
 
 DROP POLICY IF EXISTS pol_users_student_select    ON user_accounts;
