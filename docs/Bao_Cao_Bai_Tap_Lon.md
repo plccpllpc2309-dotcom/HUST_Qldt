@@ -409,7 +409,7 @@ CALL sp_son_update_section_capacity(102, 40);
 
 #### Câu 17 — `NC - Trigger [Nhóm B]`
 
-- **Mô tả yêu cầu**: Tạo trigger trg_son_check_prereq_exists trên bảng course_prerequisites ngăn chặn chèn chu trình tiên quyết trực tiếp hai chiều (A yêu cầu B khi B đã yêu cầu A) và chạy khối lệnh minh chứng trigger kích hoạt.
+- **Mô tả yêu cầu**: Tạo trigger trg_son_check_prereq_cycle trên bảng course_prerequisites ngăn chặn chèn chu trình tiên quyết trực tiếp hai chiều (A yêu cầu B khi B đã yêu cầu A) và chạy khối lệnh minh chứng trigger kích hoạt.
 
 ```sql
 CREATE OR REPLACE FUNCTION fn_son_no_reverse_prereq()
