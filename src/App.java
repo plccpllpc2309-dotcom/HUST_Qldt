@@ -1,3 +1,4 @@
+import java.io.Console;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -41,7 +42,7 @@ public class App {
                     continue;
                 }
                 String username = readLine("Username: ");
-                String password = readLine("Password: ");
+                String password = readPassword("Password: ");
                 UserSession session = authDao.login(username, password);
                 if (session == null) {
                     System.out.println("Invalid credentials or inactive account");
@@ -142,7 +143,7 @@ public class App {
             if (dbUser.isEmpty()) {
                 dbUser = defaultAdmin;
             }
-            String dbPass = readLine("DB password: ");
+            String dbPass = readPassword("DB password: ");
             if (dbPass.isEmpty()) {
                 String envPass = System.getenv("DB_ADMIN_PASS");
                 if (envPass != null) {
@@ -632,7 +633,7 @@ public class App {
                     case 2 -> printLines(adminDao.listUsers());
                     case 3 -> {
                         String uname = readLine("username: ");
-                        String pass = readLine("password: ");
+                        String pass = readPassword("password: ");
                         String fname = readLine("full_name: ");
                         String email = readLine("email: ");
                         int rid = readInt("role_id: ");
@@ -729,6 +730,15 @@ public class App {
     private static String readLine(String prompt) {
         System.out.print(prompt);
         return in.nextLine().trim();
+    }
+
+    private static String readPassword(String prompt) {
+        Console console = System.console();
+        if (console == null) {
+            return readLine(prompt);
+        }
+        char[] chars = console.readPassword("%s", prompt);
+        return chars == null ? "" : new String(chars).trim();
     }
 
     private static int readInt(String prompt) {

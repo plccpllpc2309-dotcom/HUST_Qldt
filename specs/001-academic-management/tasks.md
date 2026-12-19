@@ -49,3 +49,8 @@
 - [x] **T028** Expand `sql/04_seed_data.sql` to `15` named fictional students (`sv_son`, `sv_bao`, `sv_cong`, `sv_an`, `sv_binh`, `sv_chi`..`sv_oanh`), `7` named fictional lecturers (`gv001`..`gv007`), `24` HUST courses, `109` sections across `5` semesters (`20241`..`20261`), and `165` bulk students (`180` students total, `1,637` registrations & grades `>= 1,000`), preserving all demo scenarios in `06_demo_reset.sql`.
 - [x] **T029** Upgrade `Db.java` (`connectForRole`), `AuthDao.java` (`fn_authenticate_user`, `bindRoleContext`, `bindConsoleContext`), `RegistrationDao.java` (`fn_section_enrolled_count`), `DemoDao.java` (`fn_demo_*`), `SqlConsoleDao.java` (`\d`, `\d <name>`, `\l`, `\du`, `\dp`, `\df`, `\di`, `\run <son|bao|cong> [N]`), and `App.java` (per-role DB connection switching + Mode 3 role test option).
 - [x] **T030** Add `US-18`, `BR-17`, and `AC-18.1..AC-18.3` to `spec.md`, update Spec-Kit & `docs/`, compile with `-Xlint:all`, and re-run `ParserCheck` + `verify_final_eval.py`.
+
+## Phase 7: Final Presentation, Query Polish & Pending Media
+- [x] **T031** Finalize 11-slide `Database Lab Final Presentation.pptx` (strict-3NF `sql/ERD.png` + synced CTE), simplify Công's 20 queries (`202417102_pham_le_cong.sql`), add pure-VN descriptions, CLI ASCII rendering (`SqlConsoleDao.toPlainAscii`), and masked CLI password input (`App.readPassword`).
+- [ ] **T032** Capture pending media: 60 individual query result screenshots (`docs/screenshots/<son|bao|cong>/cau_01..20.png`), 3 individual screen-recording videos, and 1 group Java JDBC Terminal demo video.
+- [ ] **T033** Embed captured screenshots into `docs/Bao_Cao_Bai_Tap_Lon.md`, export final report PDF (`10–20` pages), and fill page numbers into `docs/Phieu_Tong_Hop_Project.md`.

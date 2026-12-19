@@ -288,3 +288,13 @@ Every business rule is derived from `Database Lab 1st Presentation (3).pdf` and 
 - **NFR-02 (PostgreSQL Security)**: Initial application gateway connects as locked-down `app_user` (`05_roles_security.sql`), switching on login via `Db.connectForRole(...)` to per-role DB logins with RLS (`BR-17`) and column-level privileges (`user_accounts.password_hash` never readable). All SQL queries use `PreparedStatement` `?` parameters and whitelisted sort identifiers.
 - **NFR-03 (Query Performance)**: Foreign-key, composite, partial, and pattern-ops indexes defined in `03_indexes.sql` and verifiable with `EXPLAIN ANALYZE`.
 - **NFR-04 (Error Handling)**: Catch `SQLException` and inspect `getSQLState()` (`23505`, `23503`, `23514`, `42501`, `40001`, `40P01`, `P0001`). Always `rollback()` on transaction failure and reset `autoCommit = true` in `finally`.
+
+---
+
+## 6. Pending Submission Media (Template Placeholders)
+
+Core schema, SQL scripts, Java JDBC application, 60 individual queries, `Database Lab Final Presentation.pptx`, and report text (`docs/Bao_Cao_Bai_Tap_Lon.md`) are committed for teammate review. The following submission artifacts remain pending and are marked with template placeholders:
+
+- **Individual query screenshots (60 images)**: `docs/screenshots/<son|bao|cong>/cau_01.png` .. `cau_20.png` (inline `*[Chèn ảnh chụp kết quả Câu N tại đây]*` slots in `docs/Bao_Cao_Bai_Tap_Lon.md`; directory template in `docs/screenshots/README.md`).
+- **Demo videos (excluded from Git via `.gitignore`)**: 3 individual screen recordings (Sơn, Bảo, Công running 20 queries) and 1 group Java JDBC Terminal demo video.
+- **Final PDF pagination**: Export `docs/Bao_Cao_Bai_Tap_Lon.md` (with embedded screenshots) to a `10–20` page PDF and replace `[...]` page placeholders in `docs/Phieu_Tong_Hop_Project.md`.

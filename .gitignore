@@ -1,0 +1,9 @@
+*.mp4
+*.mkv
+*.mov
+*.avi
+~$*.pptx
+~$*.docx
+~$*.xlsx
+*_backup.sql
+sql/ERD_with_view.png

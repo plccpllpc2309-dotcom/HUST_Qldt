@@ -9,14 +9,14 @@
 --  PHẦN 1 — 10 CÂU CƠ BẢN (CB)
 -- =====================================================================
 
--- Câu 1 | Loại: CB (SELECT) | Yêu cầu: Liệt kê các học phần có từ 3 tín chỉ trở lên kèm tên khoa/viện quản lý, sắp xếp giảm dần theo số tín chỉ và tăng dần theo mã học phần.
+-- Câu 1 | Loại: CB (SELECT) | Yêu cầu: Liệt kê các học phần có từ 3 tín chỉ trở lên kèm tên khoa hoặc viện quản lý, sắp xếp giảm dần theo số tín chỉ và tăng dần theo mã học phần.
 SELECT c.course_id, c.course_name, c.credits, c.midterm_weight, c.final_weight, f.faculty_name
 FROM   courses c
 JOIN   faculties f ON f.faculty_id = c.faculty_id
 WHERE  c.credits >= 3
 ORDER  BY c.credits DESC, c.course_id ASC;
 
--- Câu 2 | Loại: CB (SELECT) | Yêu cầu: Hiển thị khung chương trình đào tạo ngành Global ICT (IT-E7) gồm kỳ học khuyến nghị, mã học phần, tên học phần, số tín chỉ và loại bắt buộc/tự chọn.
+-- Câu 2 | Loại: CB (SELECT) | Yêu cầu: Hiển thị khung chương trình đào tạo ngành Global ICT gồm kỳ học khuyến nghị, mã học phần, tên học phần, số tín chỉ và loại học phần bắt buộc hay tự chọn.
 SELECT cu.recommended_term, c.course_id, c.course_name, c.credits, cu.is_mandatory
 FROM   curricula cu
 JOIN   programs p ON p.program_id = cu.program_id
@@ -31,19 +31,19 @@ JOIN   courses c1 ON c1.course_id = cp.course_id
 JOIN   courses c2 ON c2.course_id = cp.prereq_course_id
 ORDER  BY cp.course_id, cp.prereq_course_id;
 
--- Câu 4 | Loại: CB (SELECT) | Yêu cầu: Thống kê số lượng phòng học và tổng sức chứa theo từng tòa nhà, sắp xếp theo tổng sức chứa giảm dần.
+-- Câu 4 | Loại: CB (SELECT) | Yêu cầu: Thống kê số lượng phòng học, tổng sức chứa và sức chứa lớn nhất theo từng tòa nhà, sắp xếp theo tổng sức chứa giảm dần.
 SELECT building, COUNT(*) AS so_phong, SUM(capacity) AS tong_suc_chua, MAX(capacity) AS suc_chua_lon_nhat
 FROM   rooms
 GROUP  BY building
 ORDER  BY tong_suc_chua DESC;
 
--- Câu 5 | Loại: CB (SELECT) | Yêu cầu: Thống kê số lượng lớp học phần đã mở theo từng học kỳ và từng trạng thái (OPEN, CLOSED, CANCELLED).
+-- Câu 5 | Loại: CB (SELECT) | Yêu cầu: Thống kê số lượng lớp học phần đã mở và tổng chỉ tiêu theo từng học kỳ và từng trạng thái lớp.
 SELECT cs.semester_id, cs.status, COUNT(*) AS so_lop, SUM(cs.max_capacity) AS tong_chi_tieu
 FROM   class_sections cs
 GROUP  BY cs.semester_id, cs.status
 ORDER  BY cs.semester_id DESC, cs.status;
 
--- Câu 6 | Loại: CB (SELECT) | Yêu cầu: Liệt kê các phòng học được sử dụng từ 3 lớp học phần trở lên trong toàn hệ thống (dùng GROUP BY và HAVING).
+-- Câu 6 | Loại: CB (SELECT) | Yêu cầu: Liệt kê các phòng học được sử dụng cho từ 3 lớp học phần trở lên trong toàn hệ thống.
 SELECT r.room_id, r.building, r.capacity, COUNT(cs.section_id) AS so_lop_su_dung
 FROM   rooms r
 JOIN   class_sections cs ON cs.room_id = r.room_id
@@ -51,7 +51,7 @@ GROUP  BY r.room_id, r.building, r.capacity
 HAVING COUNT(cs.section_id) >= 3
 ORDER  BY so_lop_su_dung DESC, r.room_id;
 
--- Câu 7 | Loại: CB (SELECT) | Yêu cầu: Xem thời khóa biểu chi tiết các lớp đang mở (OPEN) trong học kỳ 20261 gồm mã lớp, mã học phần, thứ, tiết học, phòng học và giảng viên phụ trách.
+-- Câu 7 | Loại: CB (SELECT) | Yêu cầu: Xem thời khóa biểu chi tiết các lớp đang mở trong học kỳ 20261 gồm mã lớp, mã học phần, thứ, tiết học, phòng học và giảng viên phụ trách.
 SELECT cs.section_id, cs.section_code, cs.course_id, c.course_name,
        sc.day_of_week, sc.start_period, sc.end_period, cs.room_id, u.full_name AS giang_vien
 FROM   class_sections cs
@@ -63,16 +63,16 @@ WHERE  cs.semester_id = '20261'
   AND  cs.status = 'OPEN'
 ORDER  BY sc.day_of_week, sc.start_period, cs.section_id;
 
--- Câu 8 | Loại: CB (INSERT) | Yêu cầu: Thêm một học phần mới thử nghiệm ('IT9991' - Cloud Foundations, 3 tín chỉ, tỷ trọng 0.40/0.60) vào bảng courses.
+-- Câu 8 | Loại: CB (INSERT) | Yêu cầu: Thêm một học phần thử nghiệm mới mang mã IT9991 với 3 tín chỉ và tỷ trọng giữa kỳ 40 phần trăm, cuối kỳ 60 phần trăm.
 INSERT INTO courses (course_id, course_name, faculty_id, credits, midterm_weight, final_weight)
 VALUES ('IT9991', 'Cloud Foundations', 1, 3, 0.40, 0.60);
 
--- Câu 9 | Loại: CB (UPDATE) | Yêu cầu: Cập nhật số tín chỉ của học phần 'IT9991' từ 3 lên 4 tín chỉ và đổi tỷ trọng điểm thành 0.30/0.70.
+-- Câu 9 | Loại: CB (UPDATE) | Yêu cầu: Cập nhật học phần thử nghiệm IT9991 lên 4 tín chỉ và đổi tỷ trọng điểm thành 30 phần trăm giữa kỳ, 70 phần trăm cuối kỳ.
 UPDATE courses
 SET    credits = 4, midterm_weight = 0.30, final_weight = 0.70
 WHERE  course_id = 'IT9991';
 
--- Câu 10 | Loại: CB (DELETE) | Yêu cầu: Xóa học phần thử nghiệm 'IT9991' vừa tạo khỏi bảng courses để giữ nguyên dữ liệu chuẩn.
+-- Câu 10 | Loại: CB (DELETE) | Yêu cầu: Xóa học phần thử nghiệm IT9991 vừa tạo để giữ nguyên dữ liệu chuẩn.
 DELETE FROM courses
 WHERE  course_id = 'IT9991';
 
@@ -86,7 +86,7 @@ FROM   rooms
 WHERE  capacity > (SELECT AVG(capacity) FROM rooms)
 ORDER  BY capacity DESC, room_id;
 
--- Câu 12 | Loại: NC - CTE (WITH) [Nhóm A] | Yêu cầu: Dùng CTE tính số sinh viên đang đăng ký trên mỗi lớp học phần kỳ 20261 và lọc ra các lớp còn chỗ trống kèm tỷ lệ lấp đầy (%).
+-- Câu 12 | Loại: NC - CTE (WITH) [Nhóm A] | Yêu cầu: Tính số sinh viên đang đăng ký trên mỗi lớp học phần đang mở ở kỳ 20261 và lọc ra các lớp còn chỗ trống kèm tỷ lệ lấp đầy.
 WITH section_fill AS (
     SELECT cs.section_id, cs.section_code, cs.course_id, cs.max_capacity,
            COUNT(r.registration_id) FILTER (WHERE r.status = 'REGISTERED') AS enrolled
@@ -102,7 +102,7 @@ FROM   section_fill
 WHERE  enrolled < max_capacity
 ORDER  BY ty_le_lap_day DESC, section_id;
 
--- Câu 13 | Loại: NC - View [Nhóm A] | Yêu cầu: Tạo view vw_son_curriculum_summary tổng hợp số môn học và tổng số tín chỉ bắt buộc/tự chọn theo từng chương trình đào tạo, rồi truy vấn kiểm tra view.
+-- Câu 13 | Loại: NC - View [Nhóm A] | Yêu cầu: Tạo khung nhìn tổng hợp số môn học và tổng số tín chỉ bắt buộc, tự chọn theo từng chương trình đào tạo rồi truy vấn kiểm tra.
 CREATE OR REPLACE VIEW vw_son_curriculum_summary AS
 SELECT p.program_code, p.program_name,
        COUNT(cu.course_id) AS so_mon,
@@ -115,7 +115,7 @@ GROUP  BY p.program_code, p.program_name;
 
 SELECT * FROM vw_son_curriculum_summary ORDER BY program_code;
 
--- Câu 14 | Loại: NC - Index [Nhóm A] | Yêu cầu: Tạo composite index idx_son_schedules_day_period trên bảng schedules(day_of_week, start_period, end_period), kiểm tra trong pg_indexes và phân tích bằng EXPLAIN ANALYZE.
+-- Câu 14 | Loại: NC - Index [Nhóm A] | Yêu cầu: Tạo chỉ mục tối ưu truy vấn tìm kiếm lịch học theo thứ và tiết học, sau đó kiểm tra chỉ mục đã tạo và xem kế hoạch thực thi.
 CREATE INDEX IF NOT EXISTS idx_son_schedules_day_period
     ON schedules (day_of_week, start_period, end_period);
 
@@ -128,7 +128,7 @@ SELECT section_id, day_of_week, start_period, end_period
 FROM   schedules
 WHERE  day_of_week = 1 AND start_period BETWEEN 1 AND 3;
 
--- Câu 15 | Loại: NC - Function [Nhóm B] | Yêu cầu: Viết hàm fn_son_count_open_sections_by_course(p_course_id, p_semester_id) trả về số lớp đang OPEN của học phần trong học kỳ chỉ định và gọi kiểm tra.
+-- Câu 15 | Loại: NC - Function [Nhóm B] | Yêu cầu: Viết hàm nhận mã học phần và mã học kỳ để trả về số lớp đang mở tương ứng rồi gọi kiểm tra.
 CREATE OR REPLACE FUNCTION fn_son_count_open_sections_by_course(
     p_course_id   VARCHAR,
     p_semester_id VARCHAR
@@ -148,7 +148,7 @@ $$ LANGUAGE plpgsql;
 
 SELECT fn_son_count_open_sections_by_course('IT3292', '20261') AS so_lop_it3292_mo;
 
--- Câu 16 | Loại: NC - Procedure [Nhóm B] | Yêu cầu: Viết stored procedure sp_son_update_section_capacity(p_section_id, p_new_max_cap) cập nhật chỉ tiêu lớp (có kiểm tra sức chứa phòng), gọi bằng CALL và kiểm tra kết quả.
+-- Câu 16 | Loại: NC - Procedure [Nhóm B] | Yêu cầu: Viết thủ tục cập nhật chỉ tiêu tối đa của một lớp học phần có kiểm tra điều kiện hợp lệ, gọi thực thi kiểm tra rồi khôi phục giá trị cũ.
 CREATE OR REPLACE PROCEDURE sp_son_update_section_capacity(
     p_section_id  INT,
     p_new_max_cap INT
@@ -171,7 +171,7 @@ CALL sp_son_update_section_capacity(102, 45);
 SELECT section_id, section_code, max_capacity FROM class_sections WHERE section_id = 102;
 CALL sp_son_update_section_capacity(102, 40);
 
--- Câu 17 | Loại: NC - Trigger [Nhóm B] | Yêu cầu: Tạo trigger trg_son_check_prereq_cycle trên bảng course_prerequisites ngăn chặn chèn chu trình tiên quyết trực tiếp hai chiều (A yêu cầu B khi B đã yêu cầu A) và chạy khối lệnh minh chứng trigger kích hoạt.
+-- Câu 17 | Loại: NC - Trigger [Nhóm B] | Yêu cầu: Tạo bộ kích hoạt ngăn chặn việc tạo quan hệ tiên quyết hai chiều giữa hai học phần và chạy minh chứng khi bị chặn.
 CREATE OR REPLACE FUNCTION fn_son_no_reverse_prereq()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -199,7 +199,7 @@ EXCEPTION WHEN OTHERS THEN
     RAISE NOTICE 'Trigger fired as expected: %', SQLERRM;
 END $$;
 
--- Câu 18 | Loại: NC - Transaction [Nhóm B] | Yêu cầu: Thực hiện giao dịch thêm phòng học mới và hủy bằng ROLLBACK, đồng thời minh họa kiểm tra điều kiện trong khối DO dùng RAISE EXCEPTION khi sức chứa không hợp lệ.
+-- Câu 18 | Loại: NC - Transaction [Nhóm B] | Yêu cầu: Thực hiện giao dịch thêm phòng học mới rồi hủy bỏ, đồng thời minh họa hủy giao dịch khi sức chứa phòng nhỏ hơn mức tối thiểu.
 BEGIN;
 INSERT INTO rooms (room_id, building, capacity) VALUES ('C7-999', 'C7', 35);
 SELECT room_id, capacity FROM rooms WHERE room_id = 'C7-999';
@@ -219,7 +219,7 @@ END $$;
 
 SELECT room_id FROM rooms WHERE room_id = 'C7-999';
 
--- Câu 19 | Loại: NC - Role/Permission [Nhóm B] | Yêu cầu: Tạo role role_son_scheduler, cấp quyền SELECT trên courses, rooms và INSERT/UPDATE trên schedules, sau đó thu hồi INSERT và kiểm tra lại trong information_schema.role_table_grants.
+-- Câu 19 | Loại: NC - Role/Permission [Nhóm B] | Yêu cầu: Tạo vai trò nhân viên xếp lịch, cấp quyền xem danh mục học phần và phòng học, cấp quyền xem, thêm, sửa lịch học rồi thu hồi quyền thêm và kiểm tra lại quyền.
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'role_son_scheduler') THEN
@@ -236,7 +236,7 @@ FROM   information_schema.role_table_grants
 WHERE  grantee = 'role_son_scheduler'
 ORDER  BY table_name, privilege_type;
 
--- Câu 20 | Loại: NC - Backup/Restore [Nhóm B] | Yêu cầu: Sao lưu bảng danh mục không khóa ngoại 'rooms' từ CSDL academic_mgmt ra file rooms_backup.sql, khôi phục vào CSDL rỗng 'kiemtra' và đối chiếu COUNT(*).
+-- Câu 20 | Loại: NC - Backup/Restore [Nhóm B] | Yêu cầu: Sao lưu bảng danh mục phòng học không có khóa ngoại sang tệp, khôi phục sang cơ sở dữ liệu kiểm tra và đối chiếu số dòng.
 -- Lệnh chạy trên Terminal (PowerShell / cmd):
 --   pg_dump -U postgres -d academic_mgmt -t rooms -f rooms_backup.sql
 --   psql -U postgres -d kiemtra -f rooms_backup.sql

@@ -8,6 +8,7 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.SQLWarning;
 import java.sql.Statement;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -375,7 +376,7 @@ public class SqlConsoleDao {
         out.add("Queries in " + file.getFileName() + ":");
         for (String line : lines) {
             if (line.startsWith("-- Câu ")) {
-                out.add("  " + line.substring(3));
+                out.add("  " + formatQuestionHeader(line));
             }
         }
         return out;
@@ -415,8 +416,10 @@ public class SqlConsoleDao {
         }
 
         List<String> output = new ArrayList<>();
-        output.add(header);
-        output.addAll(noteComments);
+        output.add(formatQuestionHeader(header));
+        for (String note : noteComments) {
+            output.add(toPlainAscii(note));
+        }
 
         List<String> stmts = splitSqlStatements(block.toString());
         for (String stmt : stmts) {
@@ -700,11 +703,44 @@ public class SqlConsoleDao {
         throw new IOException("Script file not found: " + filePath);
     }
 
+    private static String formatQuestionHeader(String rawHeader) {
+        String plain = toPlainAscii(rawHeader == null ? "" : rawHeader.trim());
+        if (plain.startsWith("-- ")) {
+            plain = plain.substring(3).trim();
+        }
+        int firstPipe = plain.indexOf('|');
+        int reqIdx = plain.indexOf("Yeu cau:");
+        if (firstPipe > 0 && reqIdx > firstPipe) {
+            String title = plain.substring(0, firstPipe).trim();
+            String desc = plain.substring(reqIdx + "Yeu cau:".length()).trim();
+            return title + " : " + desc;
+        }
+        return plain;
+    }
+
+    private static String toPlainAscii(String text) {
+        if (text == null) {
+            return "";
+        }
+        String replaced = text
+            .replace('Đ', 'D')
+            .replace('đ', 'd')
+            .replace('—', '-')
+            .replace('–', '-')
+            .replace("→", "->")
+            .replace('‘', '\'')
+            .replace('’', '\'')
+            .replace('“', '"')
+            .replace('”', '"');
+        String normalized = Normalizer.normalize(replaced, Normalizer.Form.NFD);
+        return normalized.replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+    }
+
     private static void collectWarnings(SQLWarning w, List<String> lines) {
         while (w != null) {
             String msg = w.getMessage();
             if (msg != null && !msg.isBlank()) {
-                lines.add("NOTICE: " + msg.trim());
+                lines.add("NOTICE: " + toPlainAscii(msg.trim()));
             }
             w = w.getNextWarning();
         }
@@ -734,7 +770,7 @@ public class SqlConsoleDao {
                 if (val == null) {
                     val = "NULL";
                 } else {
-                    val = val.replace('\n', ' ').replace('\r', ' ');
+                    val = toPlainAscii(val.replace('\n', ' ').replace('\r', ' '));
                     if (val.length() > 110) {
                         val = val.substring(0, 107) + "...";
                     }

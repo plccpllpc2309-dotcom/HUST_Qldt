@@ -61,6 +61,8 @@ Mục tiêu của đề tài là xây dựng một **Cơ sở dữ liệu quan h
 
 ### 3.1. Sơ đồ Thực thể – Liên kết (ERD)
 
+![Sơ đồ ERD 18 bảng chuẩn 3NF (DBeaver)](../sql/ERD.png)
+
 ```mermaid
 erDiagram
     roles ||--o{ user_accounts : "phan_quyen"
@@ -137,7 +139,7 @@ CSDL `academic_mgmt` gồm **18 bảng** (đạt yêu cầu `>= 8` bảng, khôn
 
 #### Câu 1 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Liệt kê các học phần có từ 3 tín chỉ trở lên kèm tên khoa/viện quản lý, sắp xếp giảm dần theo số tín chỉ và tăng dần theo mã học phần.
+- **Mô tả yêu cầu**: Liệt kê các học phần có từ 3 tín chỉ trở lên kèm tên khoa hoặc viện quản lý, sắp xếp giảm dần theo số tín chỉ và tăng dần theo mã học phần.
 
 ```sql
 SELECT c.course_id, c.course_name, c.credits, c.midterm_weight, c.final_weight, f.faculty_name
@@ -151,7 +153,7 @@ ORDER  BY c.credits DESC, c.course_id ASC;
 
 #### Câu 2 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Hiển thị khung chương trình đào tạo ngành Global ICT (IT-E7) gồm kỳ học khuyến nghị, mã học phần, tên học phần, số tín chỉ và loại bắt buộc/tự chọn.
+- **Mô tả yêu cầu**: Hiển thị khung chương trình đào tạo ngành Global ICT gồm kỳ học khuyến nghị, mã học phần, tên học phần, số tín chỉ và loại học phần bắt buộc hay tự chọn.
 
 ```sql
 SELECT cu.recommended_term, c.course_id, c.course_name, c.credits, cu.is_mandatory
@@ -180,7 +182,7 @@ ORDER  BY cp.course_id, cp.prereq_course_id;
 
 #### Câu 4 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Thống kê số lượng phòng học và tổng sức chứa theo từng tòa nhà, sắp xếp theo tổng sức chứa giảm dần.
+- **Mô tả yêu cầu**: Thống kê số lượng phòng học, tổng sức chứa và sức chứa lớn nhất theo từng tòa nhà, sắp xếp theo tổng sức chứa giảm dần.
 
 ```sql
 SELECT building, COUNT(*) AS so_phong, SUM(capacity) AS tong_suc_chua, MAX(capacity) AS suc_chua_lon_nhat
@@ -193,7 +195,7 @@ ORDER  BY tong_suc_chua DESC;
 
 #### Câu 5 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Thống kê số lượng lớp học phần đã mở theo từng học kỳ và từng trạng thái (OPEN, CLOSED, CANCELLED).
+- **Mô tả yêu cầu**: Thống kê số lượng lớp học phần đã mở và tổng chỉ tiêu theo từng học kỳ và từng trạng thái lớp.
 
 ```sql
 SELECT cs.semester_id, cs.status, COUNT(*) AS so_lop, SUM(cs.max_capacity) AS tong_chi_tieu
@@ -206,7 +208,7 @@ ORDER  BY cs.semester_id DESC, cs.status;
 
 #### Câu 6 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Liệt kê các phòng học được sử dụng từ 3 lớp học phần trở lên trong toàn hệ thống (dùng GROUP BY và HAVING).
+- **Mô tả yêu cầu**: Liệt kê các phòng học được sử dụng cho từ 3 lớp học phần trở lên trong toàn hệ thống.
 
 ```sql
 SELECT r.room_id, r.building, r.capacity, COUNT(cs.section_id) AS so_lop_su_dung
@@ -221,7 +223,7 @@ ORDER  BY so_lop_su_dung DESC, r.room_id;
 
 #### Câu 7 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Xem thời khóa biểu chi tiết các lớp đang mở (OPEN) trong học kỳ 20261 gồm mã lớp, mã học phần, thứ, tiết học, phòng học và giảng viên phụ trách.
+- **Mô tả yêu cầu**: Xem thời khóa biểu chi tiết các lớp đang mở trong học kỳ 20261 gồm mã lớp, mã học phần, thứ, tiết học, phòng học và giảng viên phụ trách.
 
 ```sql
 SELECT cs.section_id, cs.section_code, cs.course_id, c.course_name,
@@ -240,7 +242,7 @@ ORDER  BY sc.day_of_week, sc.start_period, cs.section_id;
 
 #### Câu 8 — `CB (INSERT)`
 
-- **Mô tả yêu cầu**: Thêm một học phần mới thử nghiệm ('IT9991' - Cloud Foundations, 3 tín chỉ, tỷ trọng 0.40/0.60) vào bảng courses.
+- **Mô tả yêu cầu**: Thêm một học phần thử nghiệm mới mang mã IT9991 với 3 tín chỉ và tỷ trọng giữa kỳ 40 phần trăm, cuối kỳ 60 phần trăm.
 
 ```sql
 INSERT INTO courses (course_id, course_name, faculty_id, credits, midterm_weight, final_weight)
@@ -251,7 +253,7 @@ VALUES ('IT9991', 'Cloud Foundations', 1, 3, 0.40, 0.60);
 
 #### Câu 9 — `CB (UPDATE)`
 
-- **Mô tả yêu cầu**: Cập nhật số tín chỉ của học phần 'IT9991' từ 3 lên 4 tín chỉ và đổi tỷ trọng điểm thành 0.30/0.70.
+- **Mô tả yêu cầu**: Cập nhật học phần thử nghiệm IT9991 lên 4 tín chỉ và đổi tỷ trọng điểm thành 30 phần trăm giữa kỳ, 70 phần trăm cuối kỳ.
 
 ```sql
 UPDATE courses
@@ -263,7 +265,7 @@ WHERE  course_id = 'IT9991';
 
 #### Câu 10 — `CB (DELETE)`
 
-- **Mô tả yêu cầu**: Xóa học phần thử nghiệm 'IT9991' vừa tạo khỏi bảng courses để giữ nguyên dữ liệu chuẩn.
+- **Mô tả yêu cầu**: Xóa học phần thử nghiệm IT9991 vừa tạo để giữ nguyên dữ liệu chuẩn.
 
 ```sql
 DELETE FROM courses
@@ -289,7 +291,7 @@ ORDER  BY capacity DESC, room_id;
 
 #### Câu 12 — `NC - CTE (WITH) [Nhóm A]`
 
-- **Mô tả yêu cầu**: Dùng CTE tính số sinh viên đang đăng ký trên mỗi lớp học phần kỳ 20261 và lọc ra các lớp còn chỗ trống kèm tỷ lệ lấp đầy (%).
+- **Mô tả yêu cầu**: Tính số sinh viên đang đăng ký trên mỗi lớp học phần đang mở ở kỳ 20261 và lọc ra các lớp còn chỗ trống kèm tỷ lệ lấp đầy.
 
 ```sql
 WITH section_fill AS (
@@ -312,7 +314,7 @@ ORDER  BY ty_le_lap_day DESC, section_id;
 
 #### Câu 13 — `NC - View [Nhóm A]`
 
-- **Mô tả yêu cầu**: Tạo view vw_son_curriculum_summary tổng hợp số môn học và tổng số tín chỉ bắt buộc/tự chọn theo từng chương trình đào tạo, rồi truy vấn kiểm tra view.
+- **Mô tả yêu cầu**: Tạo khung nhìn tổng hợp số môn học và tổng số tín chỉ bắt buộc, tự chọn theo từng chương trình đào tạo rồi truy vấn kiểm tra.
 
 ```sql
 CREATE OR REPLACE VIEW vw_son_curriculum_summary AS
@@ -332,7 +334,7 @@ SELECT * FROM vw_son_curriculum_summary ORDER BY program_code;
 
 #### Câu 14 — `NC - Index [Nhóm A]`
 
-- **Mô tả yêu cầu**: Tạo composite index idx_son_schedules_day_period trên bảng schedules(day_of_week, start_period, end_period), kiểm tra trong pg_indexes và phân tích bằng EXPLAIN ANALYZE.
+- **Mô tả yêu cầu**: Tạo chỉ mục tối ưu truy vấn tìm kiếm lịch học theo thứ và tiết học, sau đó kiểm tra chỉ mục đã tạo và xem kế hoạch thực thi.
 
 ```sql
 CREATE INDEX IF NOT EXISTS idx_son_schedules_day_period
@@ -352,7 +354,7 @@ WHERE  day_of_week = 1 AND start_period BETWEEN 1 AND 3;
 
 #### Câu 15 — `NC - Function [Nhóm B]`
 
-- **Mô tả yêu cầu**: Viết hàm fn_son_count_open_sections_by_course(p_course_id, p_semester_id) trả về số lớp đang OPEN của học phần trong học kỳ chỉ định và gọi kiểm tra.
+- **Mô tả yêu cầu**: Viết hàm nhận mã học phần và mã học kỳ để trả về số lớp đang mở tương ứng rồi gọi kiểm tra.
 
 ```sql
 CREATE OR REPLACE FUNCTION fn_son_count_open_sections_by_course(
@@ -379,7 +381,7 @@ SELECT fn_son_count_open_sections_by_course('IT3292', '20261') AS so_lop_it3292_
 
 #### Câu 16 — `NC - Procedure [Nhóm B]`
 
-- **Mô tả yêu cầu**: Viết stored procedure sp_son_update_section_capacity(p_section_id, p_new_max_cap) cập nhật chỉ tiêu lớp (có kiểm tra sức chứa phòng), gọi bằng CALL và kiểm tra kết quả.
+- **Mô tả yêu cầu**: Viết thủ tục cập nhật chỉ tiêu tối đa của một lớp học phần có kiểm tra điều kiện hợp lệ, gọi thực thi kiểm tra rồi khôi phục giá trị cũ.
 
 ```sql
 CREATE OR REPLACE PROCEDURE sp_son_update_section_capacity(
@@ -409,7 +411,7 @@ CALL sp_son_update_section_capacity(102, 40);
 
 #### Câu 17 — `NC - Trigger [Nhóm B]`
 
-- **Mô tả yêu cầu**: Tạo trigger trg_son_check_prereq_cycle trên bảng course_prerequisites ngăn chặn chèn chu trình tiên quyết trực tiếp hai chiều (A yêu cầu B khi B đã yêu cầu A) và chạy khối lệnh minh chứng trigger kích hoạt.
+- **Mô tả yêu cầu**: Tạo bộ kích hoạt ngăn chặn việc tạo quan hệ tiên quyết hai chiều giữa hai học phần và chạy minh chứng khi bị chặn.
 
 ```sql
 CREATE OR REPLACE FUNCTION fn_son_no_reverse_prereq()
@@ -444,7 +446,7 @@ END $$;
 
 #### Câu 18 — `NC - Transaction [Nhóm B]`
 
-- **Mô tả yêu cầu**: Thực hiện giao dịch thêm phòng học mới và hủy bằng ROLLBACK, đồng thời minh họa kiểm tra điều kiện trong khối DO dùng RAISE EXCEPTION khi sức chứa không hợp lệ.
+- **Mô tả yêu cầu**: Thực hiện giao dịch thêm phòng học mới rồi hủy bỏ, đồng thời minh họa hủy giao dịch khi sức chứa phòng nhỏ hơn mức tối thiểu.
 
 ```sql
 BEGIN;
@@ -471,7 +473,7 @@ SELECT room_id FROM rooms WHERE room_id = 'C7-999';
 
 #### Câu 19 — `NC - Role/Permission [Nhóm B]`
 
-- **Mô tả yêu cầu**: Tạo role role_son_scheduler, cấp quyền SELECT trên courses, rooms và INSERT/UPDATE trên schedules, sau đó thu hồi INSERT và kiểm tra lại trong information_schema.role_table_grants.
+- **Mô tả yêu cầu**: Tạo vai trò nhân viên xếp lịch, cấp quyền xem danh mục học phần và phòng học, cấp quyền xem, thêm, sửa lịch học rồi thu hồi quyền thêm và kiểm tra lại quyền.
 
 ```sql
 DO $$
@@ -495,7 +497,7 @@ ORDER  BY table_name, privilege_type;
 
 #### Câu 20 — `NC - Backup/Restore [Nhóm B]`
 
-- **Mô tả yêu cầu**: Sao lưu bảng danh mục không khóa ngoại 'rooms' từ CSDL academic_mgmt ra file rooms_backup.sql, khôi phục vào CSDL rỗng 'kiemtra' và đối chiếu COUNT(*).
+- **Mô tả yêu cầu**: Sao lưu bảng danh mục phòng học không có khóa ngoại sang tệp, khôi phục sang cơ sở dữ liệu kiểm tra và đối chiếu số dòng.
 
 ```sql
 -- Lệnh chạy trên Terminal (PowerShell / cmd):
@@ -512,7 +514,7 @@ SELECT COUNT(*) AS rooms_source_count FROM rooms;
 
 #### Câu 1 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Liệt kê danh sách sinh viên khóa K69 thuộc ngành Global ICT (IT-E7), gồm MSSV, họ tên, ngày sinh, giới tính và trạng thái học vụ.
+- **Mô tả yêu cầu**: Liệt kê danh sách sinh viên khóa K69 thuộc ngành Global ICT gồm mã sinh viên, họ tên, ngày sinh, giới tính và trạng thái học vụ.
 
 ```sql
 SELECT s.student_id, u.full_name, s.dob, s.gender, s.academic_status, p.program_code
@@ -528,7 +530,7 @@ ORDER  BY s.student_id;
 
 #### Câu 2 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Đếm số lượng sinh viên đang theo học theo từng chương trình đào tạo và từng khóa (cohort).
+- **Mô tả yêu cầu**: Đếm số lượng sinh viên đang theo học theo từng chương trình đào tạo và từng khóa học.
 
 ```sql
 SELECT p.program_code, p.program_name, s.cohort, COUNT(*) AS so_sinh_vien
@@ -542,7 +544,7 @@ ORDER  BY p.program_code, s.cohort;
 
 #### Câu 3 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Liệt kê các lượt đăng ký học phần còn hiệu lực (REGISTERED) trong học kỳ 20261 kèm tên sinh viên, mã lớp và mã học phần.
+- **Mô tả yêu cầu**: Liệt kê các lượt đăng ký học phần còn hiệu lực trong học kỳ 20261 kèm họ tên sinh viên, mã lớp và mã học phần.
 
 ```sql
 SELECT r.registration_id, r.student_id, u.full_name, cs.section_code, cs.course_id, r.registered_at
@@ -560,7 +562,7 @@ LIMIT  30;
 
 #### Câu 4 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Tính điểm trung bình tổng kết (thang 10) và số sinh viên đạt điểm A hoặc A+ của từng học phần trong học kỳ 20241.
+- **Mô tả yêu cầu**: Tính điểm trung bình tổng kết thang 10 và số sinh viên đạt điểm A hoặc A+ của từng học phần đã khóa điểm trong học kỳ 20241.
 
 ```sql
 SELECT cs.course_id, c.course_name,
@@ -581,7 +583,7 @@ ORDER  BY diem_tb DESC;
 
 #### Câu 5 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Liệt kê các giảng viên có từ 2 lớp học phần trở lên được phân công giảng dạy (dùng GROUP BY và HAVING).
+- **Mô tả yêu cầu**: Liệt kê các giảng viên được phân công giảng dạy từ 2 lớp học phần trở lên.
 
 ```sql
 SELECT l.lecturer_id, u.full_name, l.title, f.faculty_code, COUNT(cs.section_id) AS so_lop_day
@@ -598,7 +600,7 @@ ORDER  BY so_lop_day DESC, l.lecturer_id;
 
 #### Câu 6 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Tìm top 10 sinh viên có điểm tổng kết cao nhất ở học phần 'IT3292' trong các học kỳ đã khóa điểm.
+- **Mô tả yêu cầu**: Tìm 10 sinh viên có điểm tổng kết cao nhất ở học phần IT3292 trong các học kỳ đã khóa điểm.
 
 ```sql
 SELECT r.student_id, u.full_name, cs.semester_id, g.midterm_score, g.final_score, g.total_score, g.letter_grade
@@ -638,7 +640,7 @@ LIMIT  30;
 
 #### Câu 8 — `CB (INSERT)`
 
-- **Mô tả yêu cầu**: Ghi nhận một lượt đăng ký thử nghiệm cho sinh viên '202417102' vào lớp mở '104' hoặc '102' (chọn lớp 106 - IT3283 trong học kỳ 20261).
+- **Mô tả yêu cầu**: Ghi nhận một lượt đăng ký thử nghiệm cho sinh viên 202417102 vào lớp mở 106 của học phần IT3283 trong học kỳ 20261.
 
 ```sql
 INSERT INTO registrations (student_id, section_id, status)
@@ -649,7 +651,7 @@ VALUES ('202417102', 106, 'REGISTERED');
 
 #### Câu 9 — `CB (UPDATE)`
 
-- **Mô tả yêu cầu**: Cập nhật trạng thái lượt đăng ký thử nghiệm của sinh viên '202417102' ở lớp 106 sang 'DROPPED'.
+- **Mô tả yêu cầu**: Cập nhật trạng thái lượt đăng ký thử nghiệm của sinh viên 202417102 ở lớp 106 sang trạng thái đã rút lớp.
 
 ```sql
 UPDATE registrations
@@ -661,7 +663,7 @@ WHERE  student_id = '202417102' AND section_id = 106 AND status = 'REGISTERED';
 
 #### Câu 10 — `CB (DELETE)`
 
-- **Mô tả yêu cầu**: Xóa bản ghi đăng ký thử nghiệm của sinh viên '202417102' ở lớp 106 (đã DROPPED) khỏi bảng registrations.
+- **Mô tả yêu cầu**: Xóa bản ghi đăng ký thử nghiệm đã rút của sinh viên 202417102 ở lớp 106 để giữ nguyên dữ liệu chuẩn.
 
 ```sql
 DELETE FROM registrations
@@ -696,7 +698,7 @@ LIMIT  30;
 
 #### Câu 12 — `NC - CTE (WITH) [Nhóm A]`
 
-- **Mô tả yêu cầu**: Dùng CTE tính GPA học kỳ 20241 của từng sinh viên và liệt kê top 15 sinh viên có GPA cao nhất từ 3.20 trở lên.
+- **Mô tả yêu cầu**: Tính điểm trung bình học kỳ 20241 của từng sinh viên và liệt kê 15 sinh viên có điểm từ 3.20 trở lên cao nhất.
 
 ```sql
 WITH gpa_20241 AS (
@@ -726,7 +728,7 @@ LIMIT  15;
 
 #### Câu 13 — `NC - View [Nhóm A]`
 
-- **Mô tả yêu cầu**: Tạo view vw_bao_student_debt_credits liệt kê số tín chỉ đang nợ (điểm F đã khóa) của từng sinh viên, rồi truy vấn những sinh viên có nợ tín chỉ.
+- **Mô tả yêu cầu**: Tạo khung nhìn thống kê số tín chỉ đang nợ do điểm F đã khóa của từng sinh viên rồi truy vấn các sinh viên đang nợ tín chỉ.
 
 ```sql
 CREATE OR REPLACE VIEW vw_bao_student_debt_credits AS
@@ -750,7 +752,7 @@ SELECT * FROM vw_bao_student_debt_credits WHERE tin_chi_no > 0 ORDER BY tin_chi_
 
 #### Câu 14 — `NC - Index [Nhóm A]`
 
-- **Mô tả yêu cầu**: Tạo partial index idx_bao_grades_locked_letter trên bảng grades(letter_grade) WHERE status = 'LOCKED', kiểm tra trong pg_indexes và đo kế hoạch thực thi bằng EXPLAIN ANALYZE.
+- **Mô tả yêu cầu**: Tạo chỉ mục bán phần hỗ trợ thống kê điểm chữ trên các bản ghi điểm đã khóa, sau đó kiểm tra chỉ mục và xem kế hoạch thực thi.
 
 ```sql
 CREATE INDEX IF NOT EXISTS idx_bao_grades_locked_letter
@@ -769,7 +771,7 @@ SELECT COUNT(*) FROM grades WHERE status = 'LOCKED' AND letter_grade = 'F';
 
 #### Câu 15 — `NC - Function [Nhóm B]`
 
-- **Mô tả yêu cầu**: Viết hàm fn_bao_get_student_cpa(p_student_id) nhận MSSV làm tham số, trả về điểm CPA tích lũy hiện tại của sinh viên đó và gọi kiểm tra.
+- **Mô tả yêu cầu**: Viết hàm nhận mã sinh viên để trả về điểm trung bình tích lũy hiện tại của sinh viên đó rồi gọi kiểm tra.
 
 ```sql
 CREATE OR REPLACE FUNCTION fn_bao_get_student_cpa(p_student_id VARCHAR)
@@ -794,7 +796,7 @@ ORDER  BY s.student_id;
 
 #### Câu 16 — `NC - Procedure [Nhóm B]`
 
-- **Mô tả yêu cầu**: Viết stored procedure sp_bao_update_student_credit_limit(p_student_id, p_new_limit) cập nhật giới hạn tín chỉ đăng ký cho sinh viên (kiểm tra trong khoảng 12..28), gọi bằng CALL và kiểm tra kết quả rồi khôi phục.
+- **Mô tả yêu cầu**: Viết thủ tục cập nhật giới hạn số tín chỉ đăng ký cho sinh viên trong khoảng từ 12 đến 28, gọi thực thi kiểm tra rồi khôi phục giá trị cũ.
 
 ```sql
 CREATE OR REPLACE PROCEDURE sp_bao_update_student_credit_limit(
@@ -824,7 +826,7 @@ CALL sp_bao_update_student_credit_limit('202417102', 24);
 
 #### Câu 17 — `NC - Trigger [Nhóm B]`
 
-- **Mô tả yêu cầu**: Tạo trigger trg_bao_prevent_dismissed_reg trên registrations chặn sinh viên có academic_status = 'DISMISSED' đăng ký lớp mới và chạy khối lệnh minh họa trigger kích hoạt.
+- **Mô tả yêu cầu**: Tạo bộ kích hoạt chặn sinh viên đã bị buộc thôi học đăng ký lớp học phần mới và chạy minh chứng khi bộ kích hoạt hoạt động.
 
 ```sql
 CREATE OR REPLACE FUNCTION fn_bao_check_student_active_reg()
@@ -866,7 +868,7 @@ END $$;
 
 #### Câu 18 — `NC - Transaction [Nhóm B]`
 
-- **Mô tả yêu cầu**: Viết giao dịch cập nhật điểm nháp và hủy bằng ROLLBACK, đồng thời minh họa kiểm tra điều kiện trong khối DO dùng RAISE EXCEPTION khi điểm vượt thang 10.
+- **Mô tả yêu cầu**: Thực hiện giao dịch cập nhật điểm nháp rồi hủy bỏ, đồng thời minh họa hủy giao dịch khi điểm nhập vào vượt quá thang điểm 10.
 
 ```sql
 BEGIN;
@@ -893,7 +895,7 @@ SELECT registration_id, midterm_score, final_score, total_score FROM grades WHER
 
 #### Câu 19 — `NC - Role/Permission [Nhóm B]`
 
-- **Mô tả yêu cầu**: Tạo role role_bao_grader, cấp quyền SELECT trên vw_student_transcript và grades, cấp quyền UPDATE trên các cột điểm thành phần của grades và tạm cấp DELETE trên grades rồi thu hồi quyền DELETE, sau đó kiểm tra lại bằng information_schema.role_table_grants và information_schema.column_privileges.
+- **Mô tả yêu cầu**: Tạo vai trò giảng viên chấm điểm, cấp quyền xem bảng điểm và cập nhật điểm thành phần, tạm cấp rồi thu hồi quyền xóa điểm và kiểm tra lại quyền.
 
 ```sql
 DO $$
@@ -923,7 +925,7 @@ ORDER  BY column_name, privilege_type;
 
 #### Câu 20 — `NC - Backup/Restore [Nhóm B]`
 
-- **Mô tả yêu cầu**: Sao lưu bảng danh mục không khóa ngoại 'faculties' từ CSDL academic_mgmt ra file faculties_backup.sql, khôi phục vào CSDL rỗng 'kiemtra' và kiểm tra lại số dòng.
+- **Mô tả yêu cầu**: Sao lưu bảng danh mục khoa viện không có khóa ngoại sang tệp, khôi phục sang cơ sở dữ liệu kiểm tra và đối chiếu số dòng.
 
 ```sql
 -- Lệnh chạy trên Terminal (PowerShell / cmd):
@@ -940,82 +942,79 @@ SELECT COUNT(*) AS faculties_source_count FROM faculties;
 
 #### Câu 1 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Liệt kê các hóa đơn học phí còn nợ (status IN ('UNPAID', 'PARTIAL')) trong học kỳ 20251 kèm họ tên sinh viên và số tiền còn thiếu, sắp xếp giảm dần theo số nợ.
+- **Mô tả yêu cầu**: Liệt kê danh sách tất cả các học kỳ trong hệ thống theo thứ tự mã học kỳ giảm dần.
 
 ```sql
-SELECT t.tuition_id, t.student_id, u.full_name, t.total_credits,
-       t.total_amount, t.paid_amount, (t.total_amount - t.paid_amount) AS con_no, t.status
-FROM   tuitions t
-JOIN   students s      ON s.student_id = t.student_id
-JOIN   user_accounts u ON u.user_id    = s.user_id
-WHERE  t.semester_id = '20251'
-  AND  t.status IN ('UNPAID', 'PARTIAL')
-ORDER  BY con_no DESC, t.student_id;
+SELECT semester_id, semester_name, start_date, end_date, tuition_per_credit
+FROM   semesters
+ORDER  BY semester_id DESC;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 1 tại đây]*
 
 #### Câu 2 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Thống kê tổng số tiền học phí phải thu, đã thu và còn nợ theo từng học kỳ.
+- **Mô tả yêu cầu**: Liệt kê 10 hóa đơn học phí chưa đóng đủ có số tiền phải đóng cao nhất trong học kỳ 20251.
 
 ```sql
-SELECT t.semester_id,
-       COUNT(*) AS so_hoa_don,
-       SUM(t.total_amount) AS tong_phai_thu,
-       SUM(t.paid_amount)  AS tong_da_thu,
-       SUM(t.total_amount - t.paid_amount) AS tong_con_no
-FROM   tuitions t
-GROUP  BY t.semester_id
-ORDER  BY t.semester_id DESC;
+SELECT tuition_id, student_id, total_amount, paid_amount, status
+FROM   tuitions
+WHERE  semester_id = '20251' AND status <> 'PAID'
+ORDER  BY total_amount DESC
+LIMIT  10;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 2 tại đây]*
 
 #### Câu 3 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Thống kê số lượng giao dịch và tổng số tiền thanh toán theo từng phương thức (CASH, BANK_TRANSFER, ONLINE).
+- **Mô tả yêu cầu**: Thống kê số lượng hóa đơn, tổng học phí phải thu và tổng học phí đã thu theo từng học kỳ.
 
 ```sql
-SELECT p.payment_method, COUNT(*) AS so_giao_dich, SUM(p.amount) AS tong_tien, ROUND(AVG(p.amount), 0) AS tb_giao_dich
-FROM   payments p
-GROUP  BY p.payment_method
-ORDER  BY tong_tien DESC;
+SELECT semester_id,
+       COUNT(*) AS so_hoa_don,
+       SUM(total_amount) AS tong_phai_thu,
+       SUM(paid_amount) AS tong_da_thu
+FROM   tuitions
+GROUP  BY semester_id
+ORDER  BY semester_id DESC;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 3 tại đây]*
 
 #### Câu 4 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Liệt kê danh sách các học kỳ trong hệ thống kèm đơn giá mỗi tín chỉ và độ dài kỳ học (số ngày).
+- **Mô tả yêu cầu**: Thống kê số lượng giao dịch và tổng số tiền học phí thu được theo từng phương thức thanh toán.
 
 ```sql
-SELECT semester_id, semester_name, start_date, end_date,
-       (end_date - start_date) AS so_ngay,
-       tuition_per_credit, is_current
-FROM   semesters
-ORDER  BY semester_id DESC;
+SELECT payment_method,
+       COUNT(*) AS so_giao_dich,
+       SUM(amount) AS tong_tien
+FROM   payments
+GROUP  BY payment_method
+ORDER  BY tong_tien DESC;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 4 tại đây]*
 
 #### Câu 5 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Thống kê số lượng tài khoản người dùng đang hoạt động (is_active = TRUE) theo từng vai trò (role_name).
+- **Mô tả yêu cầu**: Thống kê số lượng tài khoản đang hoạt động theo từng vai trò trong hệ thống.
 
 ```sql
 SELECT r.role_name, COUNT(u.user_id) AS so_tai_khoan
 FROM   roles r
-LEFT JOIN user_accounts u ON u.role_id = r.role_id AND u.is_active = TRUE
+JOIN   user_accounts u ON u.role_id = r.role_id
+WHERE  u.is_active = TRUE
 GROUP  BY r.role_name
-ORDER  BY so_tai_khoan DESC, r.role_name;
+ORDER  BY so_tai_khoan DESC;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 5 tại đây]*
 
 #### Câu 6 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Thống kê số lượng bản ghi nhật ký kiểm toán (audit_logs) theo từng bảng và hành động (INSERT/UPDATE/DELETE), chỉ giữ những nhóm có từ 10 bản ghi trở lên (HAVING).
+- **Mô tả yêu cầu**: Thống kê số lượng bản ghi nhật ký hệ thống theo từng bảng và loại thao tác, chỉ lấy các nhóm có từ 10 bản ghi trở lên.
 
 ```sql
 SELECT table_name, action, COUNT(*) AS so_ban_ghi
@@ -1029,36 +1028,32 @@ ORDER  BY so_ban_ghi DESC;
 
 #### Câu 7 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Hiển thị 20 giao dịch thanh toán học phí có giá trị lớn nhất kèm tên sinh viên, học kỳ và người thu ngân ghi nhận.
+- **Mô tả yêu cầu**: Liệt kê 10 giao dịch thanh toán học phí có giá trị lớn nhất kèm mã sinh viên và học kỳ.
 
 ```sql
-SELECT p.payment_id, t.semester_id, t.student_id, u_sv.full_name AS sinh_vien,
-       p.amount, p.payment_method, p.paid_at, u_staff.full_name AS nguoi_thu
+SELECT p.payment_id, t.student_id, t.semester_id, p.amount, p.payment_method
 FROM   payments p
-JOIN   tuitions t            ON t.tuition_id = p.tuition_id
-JOIN   students s            ON s.student_id = t.student_id
-JOIN   user_accounts u_sv    ON u_sv.user_id = s.user_id
-LEFT JOIN user_accounts u_staff ON u_staff.user_id = p.recorded_by
-ORDER  BY p.amount DESC, p.payment_id DESC
-LIMIT  20;
+JOIN   tuitions t ON t.tuition_id = p.tuition_id
+ORDER  BY p.amount DESC
+LIMIT  10;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 7 tại đây]*
 
 #### Câu 8 — `CB (INSERT)`
 
-- **Mô tả yêu cầu**: Thêm một tài khoản thử nghiệm 'staff_temp' thuộc vai trò FINANCE (role_id = 5) vào bảng user_accounts.
+- **Mô tả yêu cầu**: Thêm một tài khoản thử nghiệm mới cho nhân viên phòng tài chính vào danh sách tài khoản.
 
 ```sql
-INSERT INTO user_accounts (username, password_hash, full_name, email, role_id, is_active)
-VALUES ('staff_temp', encode(sha256('123456'::bytea), 'hex'), 'Nguyen Van Tam', 'tam.nv@hust.edu.vn', 5, TRUE);
+INSERT INTO user_accounts (username, password_hash, full_name, email, role_id)
+VALUES ('staff_temp', '123456', 'Nguyen Van Tam', 'tam.nv@hust.edu.vn', 5);
 ```
 
 *[Chèn ảnh chụp kết quả Câu 8 tại đây]*
 
 #### Câu 9 — `CB (UPDATE)`
 
-- **Mô tả yêu cầu**: Khóa tạm thời tài khoản thử nghiệm 'staff_temp' bằng cách đặt is_active = FALSE.
+- **Mô tả yêu cầu**: Khóa tạm thời tài khoản thử nghiệm vừa tạo bằng cách chuyển sang trạng thái ngừng hoạt động.
 
 ```sql
 UPDATE user_accounts
@@ -1070,197 +1065,156 @@ WHERE  username = 'staff_temp';
 
 #### Câu 10 — `CB (DELETE)`
 
-- **Mô tả yêu cầu**: Xóa tài khoản thử nghiệm 'staff_temp' khỏi bảng user_accounts.
+- **Mô tả yêu cầu**: Xóa tài khoản thử nghiệm vừa tạo để giữ nguyên dữ liệu chuẩn.
 
 ```sql
 DELETE FROM user_accounts
 WHERE  username = 'staff_temp';
-
---  PHẦN 2 — 10 CÂU NÂNG CAO (NC — Đủ 10 kỹ thuật)
 ```
 
 *[Chèn ảnh chụp kết quả Câu 10 tại đây]*
 
 #### Câu 11 — `NC - Truy vấn lồng (Subquery) [Nhóm A]`
 
-- **Mô tả yêu cầu**: Tìm các hóa đơn học phí có tổng số tiền phải đóng cao hơn mức học phí trung bình của học kỳ 20241.
+- **Mô tả yêu cầu**: Tìm 15 hóa đơn học phí trong học kỳ 20251 đã có ít nhất một giao dịch thanh toán.
 
 ```sql
-SELECT t.tuition_id, t.student_id, t.semester_id, t.total_credits, t.total_amount, t.status
-FROM   tuitions t
-WHERE  t.semester_id = '20241'
-  AND  t.total_amount > (
-      SELECT AVG(total_amount)
-      FROM   tuitions
-      WHERE  semester_id = '20241'
-  )
-ORDER  BY t.total_amount DESC, t.student_id
-LIMIT  20;
+SELECT tuition_id, student_id, total_amount, paid_amount
+FROM   tuitions
+WHERE  semester_id = '20251'
+  AND  tuition_id IN (SELECT tuition_id FROM payments)
+ORDER  BY tuition_id
+LIMIT  15;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 11 tại đây]*
 
 #### Câu 12 — `NC - CTE (WITH) [Nhóm A]`
 
-- **Mô tả yêu cầu**: Dùng CTE tổng hợp công nợ lũy kế qua tất cả các học kỳ của từng sinh viên và liệt kê những sinh viên có tổng nợ lớn hơn 0.
+- **Mô tả yêu cầu**: Dùng truy vấn tạm để tính tổng công nợ học phí của từng sinh viên và liệt kê 15 sinh viên nợ nhiều nhất.
 
 ```sql
-WITH debt_by_student AS (
-    SELECT t.student_id,
-           SUM(t.total_amount) AS tong_phai_dong,
-           SUM(t.paid_amount)  AS tong_da_dong,
-           SUM(t.total_amount - t.paid_amount) AS tong_no
-    FROM   tuitions t
-    GROUP  BY t.student_id
+WITH no_sv AS (
+    SELECT student_id, SUM(total_amount - paid_amount) AS tong_no
+    FROM   tuitions
+    GROUP  BY student_id
 )
-SELECT d.student_id, u.full_name, d.tong_phai_dong, d.tong_da_dong, d.tong_no
-FROM   debt_by_student d
-JOIN   students s      ON s.student_id = d.student_id
-JOIN   user_accounts u ON u.user_id    = s.user_id
-WHERE  d.tong_no > 0
-ORDER  BY d.tong_no DESC, d.student_id
-LIMIT  20;
+SELECT student_id, tong_no
+FROM   no_sv
+WHERE  tong_no > 0
+ORDER  BY tong_no DESC
+LIMIT  15;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 12 tại đây]*
 
 #### Câu 13 — `NC - View [Nhóm A]`
 
-- **Mô tả yêu cầu**: Tạo view vw_cong_finance_by_program thống kê tổng thu và tổng nợ học phí theo từng chương trình đào tạo và học kỳ, rồi truy vấn kiểm tra view.
+- **Mô tả yêu cầu**: Tạo khung nhìn thống kê tổng số hóa đơn, tổng phải thu và tổng còn nợ học phí theo từng học kỳ rồi truy vấn kiểm tra.
 
 ```sql
-CREATE OR REPLACE VIEW vw_cong_finance_by_program AS
-SELECT t.semester_id,
-       p.program_code,
-       p.program_name,
-       COUNT(*) AS so_sinh_vien,
-       SUM(t.total_amount) AS tong_phai_thu,
-       SUM(t.paid_amount)  AS tong_da_thu,
-       SUM(t.total_amount - t.paid_amount) AS tong_con_no
-FROM   tuitions t
-JOIN   students s ON s.student_id = t.student_id
-JOIN   programs p ON p.program_id = s.program_id
-GROUP  BY t.semester_id, p.program_code, p.program_name;
+CREATE OR REPLACE VIEW vw_cong_tuition_sem AS
+SELECT semester_id,
+       COUNT(*) AS so_hoa_don,
+       SUM(total_amount) AS tong_phai_thu,
+       SUM(total_amount - paid_amount) AS tong_con_no
+FROM   tuitions
+GROUP  BY semester_id;
 
-SELECT * FROM vw_cong_finance_by_program WHERE semester_id = '20241' ORDER BY program_code;
+SELECT * FROM vw_cong_tuition_sem ORDER BY semester_id DESC;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 13 tại đây]*
 
 #### Câu 14 — `NC - Index [Nhóm A]`
 
-- **Mô tả yêu cầu**: Tạo partial index idx_cong_tuitions_unpaid trên bảng tuitions(semester_id, student_id) WHERE status IN ('UNPAID', 'PARTIAL'), kiểm tra pg_indexes và chạy EXPLAIN ANALYZE.
+- **Mô tả yêu cầu**: Tạo chỉ mục trên cột phương thức thanh toán của bảng giao dịch thanh toán, kiểm tra chỉ mục vừa tạo và xem kế hoạch thực thi truy vấn lọc theo phương thức thanh toán.
 
 ```sql
-CREATE INDEX IF NOT EXISTS idx_cong_tuitions_unpaid
-    ON tuitions (semester_id, student_id)
-    WHERE status IN ('UNPAID', 'PARTIAL');
+CREATE INDEX IF NOT EXISTS idx_cong_payment_method
+    ON payments (payment_method);
 
 SELECT indexname, indexdef
 FROM   pg_indexes
-WHERE  tablename = 'tuitions' AND indexname = 'idx_cong_tuitions_unpaid';
+WHERE  tablename = 'payments' AND indexname = 'idx_cong_payment_method';
 
-EXPLAIN ANALYZE
-SELECT tuition_id, student_id, total_amount, paid_amount
-FROM   tuitions
-WHERE  status IN ('UNPAID', 'PARTIAL') AND semester_id = '20261';
+EXPLAIN
+SELECT payment_id, tuition_id, amount
+FROM   payments
+WHERE  payment_method = 'ONLINE';
 ```
 
 *[Chèn ảnh chụp kết quả Câu 14 tại đây]*
 
 #### Câu 15 — `NC - Function [Nhóm B]`
 
-- **Mô tả yêu cầu**: Viết hàm fn_cong_student_total_debt(p_student_id) nhận MSSV làm tham số, trả về tổng số tiền học phí còn nợ trên tất cả các học kỳ và gọi kiểm tra.
+- **Mô tả yêu cầu**: Viết hàm nhận mã sinh viên để trả về tổng số tiền học phí còn nợ của sinh viên đó rồi gọi hàm kiểm tra.
 
 ```sql
-CREATE OR REPLACE FUNCTION fn_cong_student_total_debt(p_student_id VARCHAR)
+CREATE OR REPLACE FUNCTION fn_cong_student_debt(p_student_id VARCHAR)
 RETURNS BIGINT AS $$
 DECLARE
     v_debt BIGINT;
 BEGIN
-    SELECT COALESCE(SUM(total_amount - paid_amount), 0)::BIGINT INTO v_debt
+    SELECT COALESCE(SUM(total_amount - paid_amount), 0)::BIGINT
+    INTO   v_debt
     FROM   tuitions
     WHERE  student_id = p_student_id;
     RETURN v_debt;
 END;
 $$ LANGUAGE plpgsql;
 
-SELECT student_id, fn_cong_student_total_debt(student_id) AS tong_no_vnd
-FROM   students
-WHERE  student_id IN ('202417193', '202410001')
-ORDER  BY student_id;
+SELECT fn_cong_student_debt('202410001') AS tong_no;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 15 tại đây]*
 
 #### Câu 16 — `NC - Procedure [Nhóm B]`
 
-- **Mô tả yêu cầu**: Viết stored procedure sp_cong_extend_reg_window(p_semester_id, p_extra_days) gia hạn ngày kết thúc đăng ký học phần thêm số ngày chỉ định, gọi bằng CALL và kiểm tra lại rồi khôi phục giá trị gốc.
+- **Mô tả yêu cầu**: Viết thủ tục cập nhật đơn giá mỗi tín chỉ của một học kỳ, gọi thủ tục kiểm tra kết quả rồi khôi phục đơn giá gốc.
 
 ```sql
-CREATE OR REPLACE PROCEDURE sp_cong_extend_reg_window(
-    p_semester_id VARCHAR,
-    p_extra_days  INT
-)
+CREATE OR REPLACE PROCEDURE sp_cong_set_rate(p_semester_id VARCHAR, p_rate BIGINT)
 LANGUAGE plpgsql AS $$
 BEGIN
     UPDATE semesters
-    SET    reg_end = reg_end + (p_extra_days || ' days')::INTERVAL
+    SET    tuition_per_credit = p_rate
     WHERE  semester_id = p_semester_id;
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'Semester % not found', p_semester_id;
-    END IF;
 END;
 $$;
 
-CALL sp_cong_extend_reg_window('20261', 7);
-SELECT semester_id, reg_start, reg_end FROM semesters WHERE semester_id = '20261';
-CALL sp_cong_extend_reg_window('20261', -7);
+CALL sp_cong_set_rate('20261', 850000);
+SELECT semester_id, tuition_per_credit FROM semesters WHERE semester_id = '20261';
+CALL sp_cong_set_rate('20261', 800000);
 ```
 
 *[Chèn ảnh chụp kết quả Câu 16 tại đây]*
 
 #### Câu 17 — `NC - Trigger [Nhóm B]`
 
-- **Mô tả yêu cầu**: Tạo trigger trg_cong_check_payment_limit trên bảng payments kiểm tra tự động không cho phép tổng thanh toán vượt quá công nợ còn lại ngay ở tầng trigger và chạy khối lệnh minh chứng.
+- **Mô tả yêu cầu**: Tạo bộ kích hoạt ngăn không cho cập nhật đơn giá tín chỉ của học kỳ nhỏ hơn 500000 đồng và chạy minh chứng khi bị chặn.
 
 ```sql
-CREATE OR REPLACE FUNCTION fn_cong_check_payment_not_overpay()
+CREATE OR REPLACE FUNCTION fn_cong_check_rate()
 RETURNS TRIGGER AS $$
-DECLARE
-    v_total BIGINT;
-    v_paid  BIGINT;
 BEGIN
-    SELECT total_amount, paid_amount
-    INTO   v_total, v_paid
-    FROM   tuitions
-    WHERE  tuition_id = NEW.tuition_id;
-
-    IF v_total IS NOT NULL AND (v_paid + NEW.amount) > v_total THEN
-        RAISE EXCEPTION 'Payment (%) exceeds remaining debt (%) for tuition_id=%',
-            NEW.amount, (v_total - v_paid), NEW.tuition_id;
+    IF NEW.tuition_per_credit < 500000 THEN
+        RAISE EXCEPTION 'Don gia tin chi phai tu 500000 tro len';
     END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
-DROP TRIGGER IF EXISTS trg_cong_check_payment_limit ON payments;
-CREATE TRIGGER trg_cong_check_payment_limit
-BEFORE INSERT ON payments
-FOR EACH ROW EXECUTE FUNCTION fn_cong_check_payment_not_overpay();
+DROP TRIGGER IF EXISTS trg_cong_check_rate ON semesters;
+CREATE TRIGGER trg_cong_check_rate
+BEFORE UPDATE ON semesters
+FOR EACH ROW EXECUTE FUNCTION fn_cong_check_rate();
 
 DO $$
-DECLARE
-    v_tid INT;
 BEGIN
-    SELECT tuition_id INTO v_tid
-    FROM   tuitions
-    WHERE  student_id = '202410001' AND semester_id = '20251';
-
-    INSERT INTO payments (tuition_id, amount, payment_method, recorded_by, note)
-    VALUES (v_tid, 99999999, 'CASH', 4, 'Test overpay');
+    UPDATE semesters SET tuition_per_credit = 100000 WHERE semester_id = '20261';
 EXCEPTION WHEN OTHERS THEN
-    RAISE NOTICE 'Trigger fired as expected: %', SQLERRM;
+    RAISE NOTICE 'Trigger da chan: %', SQLERRM;
 END $$;
 ```
 
@@ -1268,48 +1222,37 @@ END $$;
 
 #### Câu 18 — `NC - Transaction [Nhóm B]`
 
-- **Mô tả yêu cầu**: Viết giao dịch thử ghi nhận thanh toán và hủy bằng ROLLBACK, đồng thời minh họa khối DO kiểm tra vượt nợ dùng RAISE EXCEPTION để hủy giao dịch.
+- **Mô tả yêu cầu**: Thực hiện giao dịch cập nhật đơn giá tín chỉ thành công, giao dịch thử cập nhật rồi hủy bỏ và minh họa hủy giao dịch khi đơn giá không hợp lệ.
 
 ```sql
 BEGIN;
-INSERT INTO payments (tuition_id, amount, payment_method, recorded_by, note)
-SELECT tuition_id, 500000, 'CASH', 4, 'Test rollback'
-FROM   tuitions
-WHERE  student_id = '202410001' AND semester_id = '20251';
-SELECT payment_id, amount, note FROM payments WHERE note = 'Test rollback';
+UPDATE semesters SET tuition_per_credit = 800000 WHERE semester_id = '20261';
+COMMIT;
+
+BEGIN;
+UPDATE semesters SET tuition_per_credit = 999000 WHERE semester_id = '20261';
 ROLLBACK;
 
 DO $$
 DECLARE
-    v_tid  INT;
-    v_debt BIGINT;
-    v_amt  BIGINT := 50000000;
+    v_rate BIGINT := -100000;
 BEGIN
-    SELECT tuition_id, (total_amount - paid_amount)
-    INTO   v_tid, v_debt
-    FROM   tuitions
-    WHERE  student_id = '202410001' AND semester_id = '20251';
-
-    IF v_amt > v_debt THEN
-        RAISE EXCEPTION 'Transaction aborted: payment (%) exceeds remaining debt (%)', v_amt, v_debt;
+    IF v_rate <= 0 THEN
+        RAISE EXCEPTION 'Don gia khong hop le, huy giao dich';
     END IF;
-
-    INSERT INTO payments (tuition_id, amount, payment_method, recorded_by, note)
-    VALUES (v_tid, v_amt, 'CASH', 4, 'Demo tx');
+    UPDATE semesters SET tuition_per_credit = v_rate WHERE semester_id = '20261';
 EXCEPTION WHEN OTHERS THEN
-    RAISE NOTICE 'Rolled back cleanly: %', SQLERRM;
+    RAISE NOTICE 'Da huy giao dich: %', SQLERRM;
 END $$;
 
-SELECT student_id, semester_id, total_amount, paid_amount, status
-FROM   tuitions
-WHERE  student_id = '202410001' AND semester_id = '20251';
+SELECT semester_id, tuition_per_credit FROM semesters WHERE semester_id = '20261';
 ```
 
 *[Chèn ảnh chụp kết quả Câu 18 tại đây]*
 
 #### Câu 19 — `NC - Role/Permission [Nhóm B]`
 
-- **Mô tả yêu cầu**: Tạo role role_cong_cashier, cấp quyền SELECT trên tuitions, semesters, payments và INSERT trên payments, tạm cấp rồi thu hồi SELECT trên audit_logs và kiểm tra quyền qua information_schema.role_table_grants.
+- **Mô tả yêu cầu**: Tạo vai trò thu ngân, cấp quyền xem học phí và thêm thanh toán, thu hồi quyền thêm thanh toán và kiểm tra lại danh sách quyền.
 
 ```sql
 DO $$
@@ -1319,9 +1262,9 @@ BEGIN
     END IF;
 END $$;
 
-GRANT SELECT ON tuitions, semesters, audit_logs TO role_cong_cashier;
-GRANT SELECT, INSERT ON payments TO role_cong_cashier;
-REVOKE SELECT ON audit_logs FROM role_cong_cashier;
+GRANT SELECT ON tuitions, payments TO role_cong_cashier;
+GRANT INSERT ON payments TO role_cong_cashier;
+REVOKE INSERT ON payments FROM role_cong_cashier;
 
 SELECT grantee, table_name, privilege_type
 FROM   information_schema.role_table_grants
@@ -1333,7 +1276,7 @@ ORDER  BY table_name, privilege_type;
 
 #### Câu 20 — `NC - Backup/Restore [Nhóm B]`
 
-- **Mô tả yêu cầu**: Sao lưu bảng danh mục không khóa ngoại 'semesters' từ CSDL academic_mgmt ra file semesters_backup.sql, khôi phục vào CSDL rỗng 'kiemtra' và đối chiếu COUNT(*).
+- **Mô tả yêu cầu**: Sao lưu bảng danh mục học kỳ không có khóa ngoại sang tệp, khôi phục sang cơ sở dữ liệu kiểm tra và đối chiếu số dòng.
 
 ```sql
 -- Lệnh chạy trên Terminal (PowerShell / cmd):
@@ -1344,3 +1287,18 @@ SELECT COUNT(*) AS semesters_source_count FROM semesters;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 20 tại đây]*
+
+---
+
+## PHỤ LỤC: TEMPLATE CHÈN ẢNH CHỤP & VIDEO MINH CHỨNG (PENDING)
+
+Các phần thiết kế, SQL, ứng dụng Java JDBC, slide thuyết trình và nội dung báo cáo đã hoàn thiện để nhóm rà soát. Các minh chứng chạy thực tế còn thiếu được đánh dấu theo template sau (xem thêm `docs/screenshots/README.md`):
+
+| Hạng mục | Đường dẫn / Vị trí template | Trạng thái |
+|---|---|---|
+| Ảnh chụp 20 câu — Bùi Đức Sơn (`202417193`) | `docs/screenshots/son/cau_01.png` .. `cau_20.png` (Mục 5.1) | Pending |
+| Ảnh chụp 20 câu — Phạm Đức Gia Bảo (`202417101`) | `docs/screenshots/bao/cau_01.png` .. `cau_20.png` (Mục 5.2) | Pending |
+| Ảnh chụp 20 câu — Phạm Lê Công (`202417102`) | `docs/screenshots/cong/cau_01.png` .. `cau_20.png` (Mục 5.3) | Pending |
+| Video cá nhân chạy 20 câu (3 thành viên) | Nộp ngoài Git (`*.mp4` đã thêm vào `.gitignore`): `202417193.mp4`, `202417101.mp4`, `202417102.mp4` | Pending |
+| Video demo nhóm Java JDBC Terminal | Nộp ngoài Git (`*.mp4` đã thêm vào `.gitignore`): `group_java_demo.mp4` | Pending |
+| Xuất PDF cuối & điền số trang Phiếu tổng hợp | Xuất báo cáo (`10–20` trang) và điền `[...]` trong `docs/Phieu_Tong_Hop_Project.md` | Pending |
