@@ -1,9 +1,3 @@
--- =====================================================================
---  ACADEMIC MANAGEMENT SYSTEM DATABASE (HUST QLDT)
---  01 — Schema Definition (18 Tables in Strict 3NF, Zero Design Errors)
---  DBeaver: chọn database academic_mgmt (đăng nhập postgres) → SQL Editor
---  → mở file này → Execute SQL Script (Alt+X).
--- =====================================================================
 SET client_min_messages = warning;
 
 DROP TABLE IF EXISTS audit_logs           CASCADE;

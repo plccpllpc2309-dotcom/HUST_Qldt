@@ -1,9 +1,3 @@
--- =====================================================================
---  ACADEMIC MANAGEMENT SYSTEM DATABASE (HUST QLDT)
---  05 — Roles, Least-Privilege Gateway, Column ACLs & Row-Level Security
---  DBeaver: chọn database academic_mgmt (đăng nhập postgres) → SQL Editor
---  → mở file này → Execute SQL Script (Alt+X).
--- =====================================================================
 SET client_min_messages = warning;
 
 DO $$
@@ -13,7 +7,7 @@ DECLARE
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM information_schema.tables
                    WHERE table_schema = 'public' AND table_name = 'class_sections') THEN
-        RAISE EXCEPTION 'Thiếu bảng nền. Hãy chạy 01_schema.sql, 02_views_triggers.sql, 03_indexes.sql, 04_seed_data.sql trước.';
+        RAISE EXCEPTION 'Thieu bang nen. Hay chay 01_schema.sql, 02_views_triggers.sql, 03_indexes.sql, 04_seed_data.sql truoc.';
     END IF;
 
     FOREACH r_name IN ARRAY ARRAY[

@@ -1,9 +1,3 @@
--- =====================================================================
---  ACADEMIC MANAGEMENT SYSTEM DATABASE (HUST QLDT)
---  03 — Indexes (HUST Week 8: Partial Unique, Composite, Partial, FK, Pattern Ops)
---  DBeaver: chọn database academic_mgmt (đăng nhập postgres) → SQL Editor
---  → mở file này → Execute SQL Script (Alt+X).
--- =====================================================================
 SET client_min_messages = warning;
 
 -- =====================================================================

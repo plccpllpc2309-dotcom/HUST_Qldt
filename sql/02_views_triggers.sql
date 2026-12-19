@@ -1,9 +1,3 @@
--- =====================================================================
---  ACADEMIC MANAGEMENT SYSTEM DATABASE (HUST QLDT)
---  02 — Views, Stored Functions, Procedures, and Triggers
---  DBeaver: chọn database academic_mgmt (đăng nhập postgres) → SQL Editor
---  → mở file này → Execute SQL Script (Alt+X).
--- =====================================================================
 SET client_min_messages = warning;
 
 -- =====================================================================
@@ -407,90 +401,6 @@ RETURNS INT AS $$
       AND  status     = 'REGISTERED';
 $$ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp;
 
-CREATE OR REPLACE FUNCTION fn_demo_scale_summary()
-RETURNS TABLE (tbl TEXT, cnt BIGINT) AS $$
-    SELECT 'students'::TEXT AS tbl, COUNT(*) AS cnt FROM public.students
-    UNION ALL SELECT 'lecturers',      COUNT(*) FROM public.lecturers
-    UNION ALL SELECT 'courses',        COUNT(*) FROM public.courses
-    UNION ALL SELECT 'class_sections', COUNT(*) FROM public.class_sections
-    UNION ALL SELECT 'registrations',  COUNT(*) FROM public.registrations
-    UNION ALL SELECT 'grades',         COUNT(*) FROM public.grades
-    UNION ALL SELECT 'tuitions',       COUNT(*) FROM public.tuitions
-    UNION ALL SELECT 'payments',       COUNT(*) FROM public.payments
-    UNION ALL SELECT 'audit_logs',     COUNT(*) FROM public.audit_logs;
-$$ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp;
-
-CREATE OR REPLACE FUNCTION fn_demo_top_cpa(p_limit INT)
-RETURNS TABLE (
-    student_id          VARCHAR,
-    student_name        VARCHAR,
-    program_code        VARCHAR,
-    accumulated_credits INT,
-    failed_credits      INT,
-    cpa                 NUMERIC,
-    academic_status     VARCHAR
-) AS $$
-    SELECT cpa.student_id,
-           cpa.student_name,
-           p.program_code,
-           cpa.accumulated_credits,
-           cpa.failed_credits,
-           cpa.cpa,
-           cpa.academic_status
-    FROM   public.vw_student_cpa cpa
-    JOIN   public.students s ON s.student_id = cpa.student_id
-    JOIN   public.programs p ON p.program_id = s.program_id
-    ORDER  BY cpa.cpa DESC, cpa.accumulated_credits DESC, cpa.student_id
-    LIMIT  LEAST(GREATEST(COALESCE(p_limit, 10), 1), 50);
-$$ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp;
-
-CREATE OR REPLACE FUNCTION fn_demo_grade_distribution(p_semester_id VARCHAR)
-RETURNS TABLE (
-    course_id    VARCHAR,
-    course_name  VARCHAR,
-    total_graded INT,
-    avg_score    NUMERIC,
-    a_total      INT,
-    b_total      INT,
-    c_total      INT,
-    d_total      INT,
-    f_cnt        INT
-) AS $$
-    SELECT g.course_id,
-           g.course_name,
-           g.total_graded,
-           g.avg_score,
-           (g.a_plus_cnt + g.a_cnt)::INT AS a_total,
-           (g.b_plus_cnt + g.b_cnt)::INT AS b_total,
-           (g.c_plus_cnt + g.c_cnt)::INT AS c_total,
-           (g.d_plus_cnt + g.d_cnt)::INT AS d_total,
-           g.f_cnt
-    FROM   public.vw_grade_distribution g
-    WHERE  g.semester_id = p_semester_id
-    ORDER  BY g.avg_score DESC NULLS LAST, g.course_id;
-$$ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp;
-
-CREATE OR REPLACE FUNCTION fn_demo_tuition_overview(p_semester_id VARCHAR)
-RETURNS TABLE (
-    program_code VARCHAR,
-    invoices     INT,
-    billed       BIGINT,
-    collected    BIGINT,
-    debt         BIGINT
-) AS $$
-    SELECT p.program_code,
-           COUNT(*)::INT AS invoices,
-           COALESCE(SUM(t.total_amount), 0)::BIGINT AS billed,
-           COALESCE(SUM(t.paid_amount), 0)::BIGINT AS collected,
-           COALESCE(SUM(t.total_amount - t.paid_amount), 0)::BIGINT AS debt
-    FROM   public.tuitions t
-    JOIN   public.students s ON s.student_id = t.student_id
-    JOIN   public.programs p ON p.program_id = s.program_id
-    WHERE  t.semester_id = p_semester_id
-    GROUP  BY p.program_code
-    ORDER  BY p.program_code;
-$$ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp;
-
 -- =====================================================================
 --  PART 3 — VIEWS (7 Reporting & Application Views)
 -- =====================================================================
@@ -659,8 +569,92 @@ WHERE  r.status = 'REGISTERED'
 GROUP  BY cs.semester_id, cs.course_id, c.course_name;
 
 -- =====================================================================
---  PART 4 — ACADEMIC WARNING FUNCTION & STORED PROCEDURES (CALL)
+--  PART 4 — DEMO SHOWCASE FUNCTIONS, ACADEMIC WARNING & STORED PROCEDURES
 -- =====================================================================
+
+CREATE OR REPLACE FUNCTION fn_demo_scale_summary()
+RETURNS TABLE (tbl TEXT, cnt BIGINT) AS $$
+    SELECT 'students'::TEXT AS tbl, COUNT(*) AS cnt FROM public.students
+    UNION ALL SELECT 'lecturers',      COUNT(*) FROM public.lecturers
+    UNION ALL SELECT 'courses',        COUNT(*) FROM public.courses
+    UNION ALL SELECT 'class_sections', COUNT(*) FROM public.class_sections
+    UNION ALL SELECT 'registrations',  COUNT(*) FROM public.registrations
+    UNION ALL SELECT 'grades',         COUNT(*) FROM public.grades
+    UNION ALL SELECT 'tuitions',       COUNT(*) FROM public.tuitions
+    UNION ALL SELECT 'payments',       COUNT(*) FROM public.payments
+    UNION ALL SELECT 'audit_logs',     COUNT(*) FROM public.audit_logs;
+$$ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION fn_demo_top_cpa(p_limit INT)
+RETURNS TABLE (
+    student_id          VARCHAR,
+    student_name        VARCHAR,
+    program_code        VARCHAR,
+    accumulated_credits INT,
+    failed_credits      INT,
+    cpa                 NUMERIC,
+    academic_status     VARCHAR
+) AS $$
+    SELECT cpa.student_id,
+           cpa.student_name,
+           p.program_code,
+           cpa.accumulated_credits,
+           cpa.failed_credits,
+           cpa.cpa,
+           cpa.academic_status
+    FROM   public.vw_student_cpa cpa
+    JOIN   public.students s ON s.student_id = cpa.student_id
+    JOIN   public.programs p ON p.program_id = s.program_id
+    ORDER  BY cpa.cpa DESC, cpa.accumulated_credits DESC, cpa.student_id
+    LIMIT  LEAST(GREATEST(COALESCE(p_limit, 10), 1), 50);
+$$ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION fn_demo_grade_distribution(p_semester_id VARCHAR)
+RETURNS TABLE (
+    course_id    VARCHAR,
+    course_name  VARCHAR,
+    total_graded INT,
+    avg_score    NUMERIC,
+    a_total      INT,
+    b_total      INT,
+    c_total      INT,
+    d_total      INT,
+    f_cnt        INT
+) AS $$
+    SELECT g.course_id,
+           g.course_name,
+           g.total_graded,
+           g.avg_score,
+           (g.a_plus_cnt + g.a_cnt)::INT AS a_total,
+           (g.b_plus_cnt + g.b_cnt)::INT AS b_total,
+           (g.c_plus_cnt + g.c_cnt)::INT AS c_total,
+           (g.d_plus_cnt + g.d_cnt)::INT AS d_total,
+           g.f_cnt
+    FROM   public.vw_grade_distribution g
+    WHERE  g.semester_id = p_semester_id
+    ORDER  BY g.avg_score DESC NULLS LAST, g.course_id;
+$$ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION fn_demo_tuition_overview(p_semester_id VARCHAR)
+RETURNS TABLE (
+    program_code VARCHAR,
+    invoices     INT,
+    billed       BIGINT,
+    collected    BIGINT,
+    debt         BIGINT
+) AS $$
+    SELECT p.program_code,
+           COUNT(*)::INT AS invoices,
+           COALESCE(SUM(t.total_amount), 0)::BIGINT AS billed,
+           COALESCE(SUM(t.paid_amount), 0)::BIGINT AS collected,
+           COALESCE(SUM(t.total_amount - t.paid_amount), 0)::BIGINT AS debt
+    FROM   public.tuitions t
+    JOIN   public.students s ON s.student_id = t.student_id
+    JOIN   public.programs p ON p.program_id = s.program_id
+    WHERE  t.semester_id = p_semester_id
+    GROUP  BY p.program_code
+    ORDER  BY p.program_code;
+$$ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp;
 
 CREATE OR REPLACE FUNCTION fn_evaluate_academic_warnings(p_semester_id VARCHAR)
 RETURNS INT AS $$

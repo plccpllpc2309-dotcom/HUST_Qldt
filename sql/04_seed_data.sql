@@ -1,9 +1,3 @@
--- =====================================================================
---  ACADEMIC MANAGEMENT SYSTEM DATABASE (HUST QLDT)
---  04 — Sample & Bulk Seed Data (>= 1,637 rows in main tables)
---  DBeaver: chọn database academic_mgmt (đăng nhập postgres) → SQL Editor
---  → mở file này → Execute SQL Script (Alt+X).
---
 --  Dataset summary:
 --    18 tables | 204 user_accounts | 180 students (15 named + 165 bulk)
 --    20 lecturers (7 named + 13 bulk) | 24 HUST courses | 5 semesters

@@ -1,9 +1,3 @@
--- =====================================================================
---  ACADEMIC MANAGEMENT SYSTEM DATABASE (HUST QLDT)
---  06 — Reset Demo Scenarios (preserves bulk >= 1,637 generated rows)
---  DBeaver: chọn database academic_mgmt (đăng nhập postgres) → SQL Editor
---  → mở file này → Execute SQL Script (Alt+X).
--- =====================================================================
 SET client_min_messages = warning;
 
 BEGIN;
