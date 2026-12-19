@@ -942,79 +942,82 @@ SELECT COUNT(*) AS faculties_source_count FROM faculties;
 
 #### Câu 1 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Liệt kê danh sách tất cả các học kỳ trong hệ thống theo thứ tự mã học kỳ giảm dần.
+- **Mô tả yêu cầu**: Liệt kê các hóa đơn học phí còn nợ trong học kỳ 20251 kèm họ tên sinh viên và số tiền còn thiếu, sắp xếp giảm dần theo số nợ.
 
 ```sql
-SELECT semester_id, semester_name, start_date, end_date, tuition_per_credit
-FROM   semesters
-ORDER  BY semester_id DESC;
+SELECT t.tuition_id, t.student_id, u.full_name, t.total_credits,
+       t.total_amount, t.paid_amount, (t.total_amount - t.paid_amount) AS con_no, t.status
+FROM   tuitions t
+JOIN   students s      ON s.student_id = t.student_id
+JOIN   user_accounts u ON u.user_id    = s.user_id
+WHERE  t.semester_id = '20251'
+  AND  t.status IN ('UNPAID', 'PARTIAL')
+ORDER  BY con_no DESC, t.student_id;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 1 tại đây]*
 
 #### Câu 2 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Liệt kê 10 hóa đơn học phí chưa đóng đủ có số tiền phải đóng cao nhất trong học kỳ 20251.
+- **Mô tả yêu cầu**: Thống kê tổng số tiền học phí phải thu, đã thu và còn nợ theo từng học kỳ.
 
 ```sql
-SELECT tuition_id, student_id, total_amount, paid_amount, status
-FROM   tuitions
-WHERE  semester_id = '20251' AND status <> 'PAID'
-ORDER  BY total_amount DESC
-LIMIT  10;
+SELECT t.semester_id,
+       COUNT(*) AS so_hoa_don,
+       SUM(t.total_amount) AS tong_phai_thu,
+       SUM(t.paid_amount)  AS tong_da_thu,
+       SUM(t.total_amount - t.paid_amount) AS tong_con_no
+FROM   tuitions t
+GROUP  BY t.semester_id
+ORDER  BY t.semester_id DESC;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 2 tại đây]*
 
 #### Câu 3 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Thống kê số lượng hóa đơn, tổng học phí phải thu và tổng học phí đã thu theo từng học kỳ.
+- **Mô tả yêu cầu**: Thống kê số lượng giao dịch, tổng số tiền và giá trị trung bình thanh toán theo từng phương thức thanh toán.
 
 ```sql
-SELECT semester_id,
-       COUNT(*) AS so_hoa_don,
-       SUM(total_amount) AS tong_phai_thu,
-       SUM(paid_amount) AS tong_da_thu
-FROM   tuitions
-GROUP  BY semester_id
-ORDER  BY semester_id DESC;
+SELECT p.payment_method, COUNT(*) AS so_giao_dich, SUM(p.amount) AS tong_tien, ROUND(AVG(p.amount), 0) AS tb_giao_dich
+FROM   payments p
+GROUP  BY p.payment_method
+ORDER  BY tong_tien DESC;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 3 tại đây]*
 
 #### Câu 4 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Thống kê số lượng giao dịch và tổng số tiền học phí thu được theo từng phương thức thanh toán.
+- **Mô tả yêu cầu**: Liệt kê danh sách các học kỳ trong hệ thống kèm đơn giá mỗi tín chỉ và thời lượng kỳ học tính theo số ngày.
 
 ```sql
-SELECT payment_method,
-       COUNT(*) AS so_giao_dich,
-       SUM(amount) AS tong_tien
-FROM   payments
-GROUP  BY payment_method
-ORDER  BY tong_tien DESC;
+SELECT semester_id, semester_name, start_date, end_date,
+       (end_date - start_date) AS so_ngay,
+       tuition_per_credit, is_current
+FROM   semesters
+ORDER  BY semester_id DESC;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 4 tại đây]*
 
 #### Câu 5 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Thống kê số lượng tài khoản đang hoạt động theo từng vai trò trong hệ thống.
+- **Mô tả yêu cầu**: Thống kê số lượng tài khoản người dùng đang hoạt động theo từng vai trò.
 
 ```sql
 SELECT r.role_name, COUNT(u.user_id) AS so_tai_khoan
 FROM   roles r
-JOIN   user_accounts u ON u.role_id = r.role_id
-WHERE  u.is_active = TRUE
+LEFT JOIN user_accounts u ON u.role_id = r.role_id AND u.is_active = TRUE
 GROUP  BY r.role_name
-ORDER  BY so_tai_khoan DESC;
+ORDER  BY so_tai_khoan DESC, r.role_name;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 5 tại đây]*
 
 #### Câu 6 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Thống kê số lượng bản ghi nhật ký hệ thống theo từng bảng và loại thao tác, chỉ lấy các nhóm có từ 10 bản ghi trở lên.
+- **Mô tả yêu cầu**: Thống kê số lượng bản ghi nhật ký kiểm toán theo từng bảng và loại thao tác, chỉ giữ các nhóm có từ 10 bản ghi trở lên.
 
 ```sql
 SELECT table_name, action, COUNT(*) AS so_ban_ghi
@@ -1028,14 +1031,18 @@ ORDER  BY so_ban_ghi DESC;
 
 #### Câu 7 — `CB (SELECT)`
 
-- **Mô tả yêu cầu**: Liệt kê 10 giao dịch thanh toán học phí có giá trị lớn nhất kèm mã sinh viên và học kỳ.
+- **Mô tả yêu cầu**: Hiển thị 20 giao dịch thanh toán học phí có giá trị lớn nhất kèm họ tên sinh viên, học kỳ và người thu ngân ghi nhận.
 
 ```sql
-SELECT p.payment_id, t.student_id, t.semester_id, p.amount, p.payment_method
+SELECT p.payment_id, t.semester_id, t.student_id, u_sv.full_name AS sinh_vien,
+       p.amount, p.payment_method, p.paid_at, u_staff.full_name AS nguoi_thu
 FROM   payments p
-JOIN   tuitions t ON t.tuition_id = p.tuition_id
-ORDER  BY p.amount DESC
-LIMIT  10;
+JOIN   tuitions t            ON t.tuition_id = p.tuition_id
+JOIN   students s            ON s.student_id = t.student_id
+JOIN   user_accounts u_sv    ON u_sv.user_id = s.user_id
+LEFT JOIN user_accounts u_staff ON u_staff.user_id = p.recorded_by
+ORDER  BY p.amount DESC, p.payment_id DESC
+LIMIT  20;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 7 tại đây]*
@@ -1045,8 +1052,8 @@ LIMIT  10;
 - **Mô tả yêu cầu**: Thêm một tài khoản thử nghiệm mới cho nhân viên phòng tài chính vào danh sách tài khoản.
 
 ```sql
-INSERT INTO user_accounts (username, password_hash, full_name, email, role_id)
-VALUES ('staff_temp', '123456', 'Nguyen Van Tam', 'tam.nv@hust.edu.vn', 5);
+INSERT INTO user_accounts (username, password_hash, full_name, email, role_id, is_active)
+VALUES ('staff_temp', encode(sha256('123456'::bytea), 'hex'), 'Nguyen Van Tam', 'tam.nv@hust.edu.vn', 5, TRUE);
 ```
 
 *[Chèn ảnh chụp kết quả Câu 8 tại đây]*
@@ -1076,145 +1083,184 @@ WHERE  username = 'staff_temp';
 
 #### Câu 11 — `NC - Truy vấn lồng (Subquery) [Nhóm A]`
 
-- **Mô tả yêu cầu**: Tìm 15 hóa đơn học phí trong học kỳ 20251 đã có ít nhất một giao dịch thanh toán.
+- **Mô tả yêu cầu**: Tìm các hóa đơn học phí có tổng số tiền phải đóng cao hơn mức học phí trung bình của học kỳ 20241.
 
 ```sql
-SELECT tuition_id, student_id, total_amount, paid_amount
-FROM   tuitions
-WHERE  semester_id = '20251'
-  AND  tuition_id IN (SELECT tuition_id FROM payments)
-ORDER  BY tuition_id
-LIMIT  15;
+SELECT t.tuition_id, t.student_id, t.semester_id, t.total_credits, t.total_amount, t.status
+FROM   tuitions t
+WHERE  t.semester_id = '20241'
+  AND  t.total_amount > (
+      SELECT AVG(total_amount)
+      FROM   tuitions
+      WHERE  semester_id = '20241'
+  )
+ORDER  BY t.total_amount DESC, t.student_id
+LIMIT  20;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 11 tại đây]*
 
 #### Câu 12 — `NC - CTE (WITH) [Nhóm A]`
 
-- **Mô tả yêu cầu**: Dùng truy vấn tạm để tính tổng công nợ học phí của từng sinh viên và liệt kê 15 sinh viên nợ nhiều nhất.
+- **Mô tả yêu cầu**: Tổng hợp công nợ học phí lũy kế qua tất cả các học kỳ của từng sinh viên và liệt kê những sinh viên còn nợ.
 
 ```sql
-WITH no_sv AS (
-    SELECT student_id, SUM(total_amount - paid_amount) AS tong_no
-    FROM   tuitions
-    GROUP  BY student_id
+WITH debt_by_student AS (
+    SELECT t.student_id,
+           SUM(t.total_amount) AS tong_phai_dong,
+           SUM(t.paid_amount)  AS tong_da_dong,
+           SUM(t.total_amount - t.paid_amount) AS tong_no
+    FROM   tuitions t
+    GROUP  BY t.student_id
 )
-SELECT student_id, tong_no
-FROM   no_sv
-WHERE  tong_no > 0
-ORDER  BY tong_no DESC
-LIMIT  15;
+SELECT d.student_id, u.full_name, d.tong_phai_dong, d.tong_da_dong, d.tong_no
+FROM   debt_by_student d
+JOIN   students s      ON s.student_id = d.student_id
+JOIN   user_accounts u ON u.user_id    = s.user_id
+WHERE  d.tong_no > 0
+ORDER  BY d.tong_no DESC, d.student_id
+LIMIT  20;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 12 tại đây]*
 
 #### Câu 13 — `NC - View [Nhóm A]`
 
-- **Mô tả yêu cầu**: Tạo khung nhìn thống kê tổng số hóa đơn, tổng phải thu và tổng còn nợ học phí theo từng học kỳ rồi truy vấn kiểm tra.
+- **Mô tả yêu cầu**: Tạo khung nhìn thống kê tổng thu và tổng nợ học phí theo từng chương trình đào tạo và học kỳ rồi truy vấn kiểm tra.
 
 ```sql
-CREATE OR REPLACE VIEW vw_cong_tuition_sem AS
-SELECT semester_id,
-       COUNT(*) AS so_hoa_don,
-       SUM(total_amount) AS tong_phai_thu,
-       SUM(total_amount - paid_amount) AS tong_con_no
-FROM   tuitions
-GROUP  BY semester_id;
+CREATE OR REPLACE VIEW vw_cong_finance_by_program AS
+SELECT t.semester_id,
+       p.program_code,
+       p.program_name,
+       COUNT(*) AS so_sinh_vien,
+       SUM(t.total_amount) AS tong_phai_thu,
+       SUM(t.paid_amount)  AS tong_da_thu,
+       SUM(t.total_amount - t.paid_amount) AS tong_con_no
+FROM   tuitions t
+JOIN   students s ON s.student_id = t.student_id
+JOIN   programs p ON p.program_id = s.program_id
+GROUP  BY t.semester_id, p.program_code, p.program_name;
 
-SELECT * FROM vw_cong_tuition_sem ORDER BY semester_id DESC;
+SELECT * FROM vw_cong_finance_by_program WHERE semester_id = '20241' ORDER BY program_code;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 13 tại đây]*
 
 #### Câu 14 — `NC - Index [Nhóm A]`
 
-- **Mô tả yêu cầu**: Tạo chỉ mục trên cột phương thức thanh toán của bảng giao dịch thanh toán, kiểm tra chỉ mục vừa tạo và xem kế hoạch thực thi truy vấn lọc theo phương thức thanh toán.
+- **Mô tả yêu cầu**: Tạo chỉ mục bán phần hỗ trợ tra cứu nhanh các hóa đơn học phí chưa đóng đủ theo học kỳ và sinh viên, kiểm tra chỉ mục và xem kế hoạch thực thi.
 
 ```sql
-CREATE INDEX IF NOT EXISTS idx_cong_payment_method
-    ON payments (payment_method);
+CREATE INDEX IF NOT EXISTS idx_cong_tuitions_unpaid
+    ON tuitions (semester_id, student_id)
+    WHERE status IN ('UNPAID', 'PARTIAL');
 
 SELECT indexname, indexdef
 FROM   pg_indexes
-WHERE  tablename = 'payments' AND indexname = 'idx_cong_payment_method';
+WHERE  tablename = 'tuitions' AND indexname = 'idx_cong_tuitions_unpaid';
 
-EXPLAIN
-SELECT payment_id, tuition_id, amount
-FROM   payments
-WHERE  payment_method = 'ONLINE';
+EXPLAIN ANALYZE
+SELECT tuition_id, student_id, total_amount, paid_amount
+FROM   tuitions
+WHERE  status IN ('UNPAID', 'PARTIAL') AND semester_id = '20261';
 ```
 
 *[Chèn ảnh chụp kết quả Câu 14 tại đây]*
 
 #### Câu 15 — `NC - Function [Nhóm B]`
 
-- **Mô tả yêu cầu**: Viết hàm nhận mã sinh viên để trả về tổng số tiền học phí còn nợ của sinh viên đó rồi gọi hàm kiểm tra.
+- **Mô tả yêu cầu**: Viết hàm nhận mã sinh viên để trả về tổng số tiền học phí còn nợ trên tất cả các học kỳ rồi gọi kiểm tra.
 
 ```sql
-CREATE OR REPLACE FUNCTION fn_cong_student_debt(p_student_id VARCHAR)
+CREATE OR REPLACE FUNCTION fn_cong_student_total_debt(p_student_id VARCHAR)
 RETURNS BIGINT AS $$
 DECLARE
     v_debt BIGINT;
 BEGIN
-    SELECT COALESCE(SUM(total_amount - paid_amount), 0)::BIGINT
-    INTO   v_debt
+    SELECT COALESCE(SUM(total_amount - paid_amount), 0)::BIGINT INTO v_debt
     FROM   tuitions
     WHERE  student_id = p_student_id;
     RETURN v_debt;
 END;
 $$ LANGUAGE plpgsql;
 
-SELECT fn_cong_student_debt('202410001') AS tong_no;
+SELECT student_id, fn_cong_student_total_debt(student_id) AS tong_no_vnd
+FROM   students
+WHERE  student_id IN ('202417193', '202410001')
+ORDER  BY student_id;
 ```
 
 *[Chèn ảnh chụp kết quả Câu 15 tại đây]*
 
 #### Câu 16 — `NC - Procedure [Nhóm B]`
 
-- **Mô tả yêu cầu**: Viết thủ tục cập nhật đơn giá mỗi tín chỉ của một học kỳ, gọi thủ tục kiểm tra kết quả rồi khôi phục đơn giá gốc.
+- **Mô tả yêu cầu**: Viết thủ tục gia hạn thời điểm kết thúc đăng ký học phần thêm số ngày chỉ định, gọi thực thi kiểm tra rồi khôi phục giá trị gốc.
 
 ```sql
-CREATE OR REPLACE PROCEDURE sp_cong_set_rate(p_semester_id VARCHAR, p_rate BIGINT)
+CREATE OR REPLACE PROCEDURE sp_cong_extend_reg_window(
+    p_semester_id VARCHAR,
+    p_extra_days  INT
+)
 LANGUAGE plpgsql AS $$
 BEGIN
     UPDATE semesters
-    SET    tuition_per_credit = p_rate
+    SET    reg_end = reg_end + (p_extra_days || ' days')::INTERVAL
     WHERE  semester_id = p_semester_id;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Semester % not found', p_semester_id;
+    END IF;
 END;
 $$;
 
-CALL sp_cong_set_rate('20261', 850000);
-SELECT semester_id, tuition_per_credit FROM semesters WHERE semester_id = '20261';
-CALL sp_cong_set_rate('20261', 800000);
+CALL sp_cong_extend_reg_window('20261', 7);
+SELECT semester_id, reg_start, reg_end FROM semesters WHERE semester_id = '20261';
+CALL sp_cong_extend_reg_window('20261', -7);
 ```
 
 *[Chèn ảnh chụp kết quả Câu 16 tại đây]*
 
 #### Câu 17 — `NC - Trigger [Nhóm B]`
 
-- **Mô tả yêu cầu**: Tạo bộ kích hoạt ngăn không cho cập nhật đơn giá tín chỉ của học kỳ nhỏ hơn 500000 đồng và chạy minh chứng khi bị chặn.
+- **Mô tả yêu cầu**: Tạo bộ kích hoạt ngăn chặn việc ghi nhận thanh toán vượt quá công nợ còn lại của hóa đơn học phí và chạy minh chứng khi bị chặn.
 
 ```sql
-CREATE OR REPLACE FUNCTION fn_cong_check_rate()
+CREATE OR REPLACE FUNCTION fn_cong_check_payment_not_overpay()
 RETURNS TRIGGER AS $$
+DECLARE
+    v_total BIGINT;
+    v_paid  BIGINT;
 BEGIN
-    IF NEW.tuition_per_credit < 500000 THEN
-        RAISE EXCEPTION 'Don gia tin chi phai tu 500000 tro len';
+    SELECT total_amount, paid_amount
+    INTO   v_total, v_paid
+    FROM   tuitions
+    WHERE  tuition_id = NEW.tuition_id;
+
+    IF v_total IS NOT NULL AND (v_paid + NEW.amount) > v_total THEN
+        RAISE EXCEPTION 'Payment (%) exceeds remaining debt (%) for tuition_id=%',
+            NEW.amount, (v_total - v_paid), NEW.tuition_id;
     END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
-DROP TRIGGER IF EXISTS trg_cong_check_rate ON semesters;
-CREATE TRIGGER trg_cong_check_rate
-BEFORE UPDATE ON semesters
-FOR EACH ROW EXECUTE FUNCTION fn_cong_check_rate();
+DROP TRIGGER IF EXISTS trg_cong_check_payment_limit ON payments;
+CREATE TRIGGER trg_cong_check_payment_limit
+BEFORE INSERT ON payments
+FOR EACH ROW EXECUTE FUNCTION fn_cong_check_payment_not_overpay();
 
 DO $$
+DECLARE
+    v_tid INT;
 BEGIN
-    UPDATE semesters SET tuition_per_credit = 100000 WHERE semester_id = '20261';
+    SELECT tuition_id INTO v_tid
+    FROM   tuitions
+    WHERE  student_id = '202410001' AND semester_id = '20251';
+
+    INSERT INTO payments (tuition_id, amount, payment_method, recorded_by, note)
+    VALUES (v_tid, 99999999, 'CASH', 4, 'Test overpay');
 EXCEPTION WHEN OTHERS THEN
-    RAISE NOTICE 'Trigger da chan: %', SQLERRM;
+    RAISE NOTICE 'Trigger fired as expected: %', SQLERRM;
 END $$;
 ```
 
@@ -1222,37 +1268,48 @@ END $$;
 
 #### Câu 18 — `NC - Transaction [Nhóm B]`
 
-- **Mô tả yêu cầu**: Thực hiện giao dịch cập nhật đơn giá tín chỉ thành công, giao dịch thử cập nhật rồi hủy bỏ và minh họa hủy giao dịch khi đơn giá không hợp lệ.
+- **Mô tả yêu cầu**: Thực hiện giao dịch thử ghi nhận thanh toán rồi hủy bỏ, đồng thời minh họa hủy giao dịch khi số tiền thanh toán vượt quá số nợ còn lại.
 
 ```sql
 BEGIN;
-UPDATE semesters SET tuition_per_credit = 800000 WHERE semester_id = '20261';
-COMMIT;
-
-BEGIN;
-UPDATE semesters SET tuition_per_credit = 999000 WHERE semester_id = '20261';
+INSERT INTO payments (tuition_id, amount, payment_method, recorded_by, note)
+SELECT tuition_id, 500000, 'CASH', 4, 'Test rollback'
+FROM   tuitions
+WHERE  student_id = '202410001' AND semester_id = '20251';
+SELECT payment_id, amount, note FROM payments WHERE note = 'Test rollback';
 ROLLBACK;
 
 DO $$
 DECLARE
-    v_rate BIGINT := -100000;
+    v_tid  INT;
+    v_debt BIGINT;
+    v_amt  BIGINT := 50000000;
 BEGIN
-    IF v_rate <= 0 THEN
-        RAISE EXCEPTION 'Don gia khong hop le, huy giao dich';
+    SELECT tuition_id, (total_amount - paid_amount)
+    INTO   v_tid, v_debt
+    FROM   tuitions
+    WHERE  student_id = '202410001' AND semester_id = '20251';
+
+    IF v_amt > v_debt THEN
+        RAISE EXCEPTION 'Transaction aborted: payment (%) exceeds remaining debt (%)', v_amt, v_debt;
     END IF;
-    UPDATE semesters SET tuition_per_credit = v_rate WHERE semester_id = '20261';
+
+    INSERT INTO payments (tuition_id, amount, payment_method, recorded_by, note)
+    VALUES (v_tid, v_amt, 'CASH', 4, 'Demo tx');
 EXCEPTION WHEN OTHERS THEN
-    RAISE NOTICE 'Da huy giao dich: %', SQLERRM;
+    RAISE NOTICE 'Rolled back cleanly: %', SQLERRM;
 END $$;
 
-SELECT semester_id, tuition_per_credit FROM semesters WHERE semester_id = '20261';
+SELECT student_id, semester_id, total_amount, paid_amount, status
+FROM   tuitions
+WHERE  student_id = '202410001' AND semester_id = '20251';
 ```
 
 *[Chèn ảnh chụp kết quả Câu 18 tại đây]*
 
 #### Câu 19 — `NC - Role/Permission [Nhóm B]`
 
-- **Mô tả yêu cầu**: Tạo vai trò thu ngân, cấp quyền xem học phí và thêm thanh toán, thu hồi quyền thêm thanh toán và kiểm tra lại danh sách quyền.
+- **Mô tả yêu cầu**: Tạo vai trò thu ngân, cấp quyền xem học phí, học kỳ và xem, thêm thanh toán, tạm cấp rồi thu hồi quyền xem nhật ký hệ thống và kiểm tra lại quyền.
 
 ```sql
 DO $$
@@ -1262,9 +1319,9 @@ BEGIN
     END IF;
 END $$;
 
-GRANT SELECT ON tuitions, payments TO role_cong_cashier;
-GRANT INSERT ON payments TO role_cong_cashier;
-REVOKE INSERT ON payments FROM role_cong_cashier;
+GRANT SELECT ON tuitions, semesters, audit_logs TO role_cong_cashier;
+GRANT SELECT, INSERT ON payments TO role_cong_cashier;
+REVOKE SELECT ON audit_logs FROM role_cong_cashier;
 
 SELECT grantee, table_name, privilege_type
 FROM   information_schema.role_table_grants

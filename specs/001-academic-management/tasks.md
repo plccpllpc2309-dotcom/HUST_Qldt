@@ -51,6 +51,6 @@
 - [x] **T030** Add `US-18`, `BR-17`, and `AC-18.1..AC-18.3` to `spec.md`, update Spec-Kit & `docs/`, compile with `-Xlint:all`, and re-run `ParserCheck` + `verify_final_eval.py`.
 
 ## Phase 7: Final Presentation, Query Polish & Pending Media
-- [x] **T031** Finalize 11-slide `Database Lab Final Presentation.pptx` (strict-3NF `sql/ERD.png` + synced CTE), simplify Công's 20 queries (`202417102_pham_le_cong.sql`), add pure-VN descriptions, CLI ASCII rendering (`SqlConsoleDao.toPlainAscii`), and masked CLI password input (`App.readPassword`).
+- [x] **T031** Finalize 11-slide `Database Lab Final Presentation.pptx` + `.pdf` (strict-3NF `sql/ERD.png` + original Công CTE), restore Công's original 20 queries (`202417102_pham_le_cong.sql`), export 15-page `docs/Bao_Cao_Bai_Tap_Lon.pdf` (all 60 queries) and 1-page `docs/Phieu_Tong_Hop_Project.pdf`, keep pure-VN descriptions, CLI ASCII rendering (`SqlConsoleDao.toPlainAscii`), and masked CLI password input (`App.readPassword`).
 - [ ] **T032** Capture pending media: 60 individual query result screenshots (`docs/screenshots/<son|bao|cong>/cau_01..20.png`), 3 individual screen-recording videos, and 1 group Java JDBC Terminal demo video.
-- [ ] **T033** Embed captured screenshots into `docs/Bao_Cao_Bai_Tap_Lon.md`, export final report PDF (`10–20` pages), and fill page numbers into `docs/Phieu_Tong_Hop_Project.md`.
+- [ ] **T033** Embed captured screenshots into `docs/Bao_Cao_Bai_Tap_Lon.md`, re-export final report PDF (`10–20` pages), and update page numbers in `docs/Phieu_Tong_Hop_Project.md` + `.pdf` if pagination shifts.
