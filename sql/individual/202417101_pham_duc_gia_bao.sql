@@ -1,14 +1,3 @@
--- =====================================================================
---  DANH SÁCH 20 CÂU LỆNH CÁ NHÂN — PHẠM ĐỨC GIA BẢO (MSSV: 202417101)
---  Phân hệ phụ trách: Chương trình đào tạo, Sinh viên, Giảng viên,
---  Đăng ký học phần, Điểm số & GPA/CPA
---  (10 câu Cơ bản: 7 SELECT + 3 INSERT/UPDATE/DELETE; 10 câu Nâng cao đủ 10 kỹ thuật)
--- =====================================================================
-
--- =====================================================================
---  PHẦN 1 — 10 CÂU CƠ BẢN (CB)
--- =====================================================================
-
 -- Câu 1 | Loại: CB (SELECT) | Yêu cầu: Liệt kê danh sách sinh viên khóa K69 thuộc ngành Global ICT gồm mã sinh viên, họ tên, ngày sinh, giới tính và trạng thái học vụ.
 SELECT s.student_id, u.full_name, s.dob, s.gender, s.academic_status, p.program_code
 FROM   students s

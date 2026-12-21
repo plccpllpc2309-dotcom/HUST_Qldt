@@ -1,14 +1,3 @@
--- =====================================================================
---  DANH SÁCH 20 CÂU LỆNH CÁ NHÂN — BÙI ĐỨC SƠN (MSSV: 202417193)
---  Phân hệ phụ trách: Học phần, Chương trình đào tạo, Tiên quyết, Phòng học,
---  Lớp học phần & Thời khóa biểu
---  (10 câu Cơ bản: 7 SELECT + 3 INSERT/UPDATE/DELETE; 10 câu Nâng cao đủ 10 kỹ thuật)
--- =====================================================================
-
--- =====================================================================
---  PHẦN 1 — 10 CÂU CƠ BẢN (CB)
--- =====================================================================
-
 -- Câu 1 | Loại: CB (SELECT) | Yêu cầu: Liệt kê các học phần có từ 3 tín chỉ trở lên kèm tên khoa hoặc viện quản lý, sắp xếp giảm dần theo số tín chỉ và tăng dần theo mã học phần.
 SELECT c.course_id, c.course_name, c.credits, c.midterm_weight, c.final_weight, f.faculty_name
 FROM   courses c

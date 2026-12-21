@@ -1,14 +1,3 @@
--- =====================================================================
---  DANH SÁCH 20 CÂU LỆNH CÁ NHÂN — PHẠM LÊ CÔNG (MSSV: 202417102)
---  Phân hệ phụ trách: Học kỳ, Học phí, Thanh toán công nợ,
---  Tài khoản, Phân quyền & Nhật ký hệ thống (Audit Logs)
---  (10 câu Cơ bản: 7 SELECT + 3 INSERT/UPDATE/DELETE; 10 câu Nâng cao đủ 10 kỹ thuật)
--- =====================================================================
-
--- =====================================================================
---  PHẦN 1 — 10 CÂU CƠ BẢN (CB)
--- =====================================================================
-
 -- Câu 1 | Loại: CB (SELECT) | Yêu cầu: Liệt kê các hóa đơn học phí còn nợ trong học kỳ 20251 kèm họ tên sinh viên và số tiền còn thiếu, sắp xếp giảm dần theo số nợ.
 SELECT t.tuition_id, t.student_id, u.full_name, t.total_credits,
        t.total_amount, t.paid_amount, (t.total_amount - t.paid_amount) AS con_no, t.status
