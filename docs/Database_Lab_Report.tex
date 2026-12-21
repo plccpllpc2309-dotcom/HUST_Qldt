@@ -1,0 +1,1463 @@
+% =====================================================================
+%  DATABASE COURSE PROJECT REPORT -- HUST QLDT (academic_mgmt)
+%  Plain scientific report format (English)
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2.0cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[hidelinks,unicode]{hyperref}
+
+% --- Paragraph & Line Settings ---
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+
+% --- Plain Header & Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize Database Course Project Report --- HUST QLDT}
+\fancyhead[R]{\footnotesize \texttt{academic\_mgmt} (PostgreSQL)}
+\fancyfoot[L]{\footnotesize Group: Bui Duc Son (202417193) $\cdot$ Pham Duc Gia Bao (202417101) $\cdot$ Pham Le Cong (202417102)}
+\fancyfoot[R]{\footnotesize Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{\footnotesize Group: Bui Duc Son (202417193) $\cdot$ Pham Duc Gia Bao (202417101) $\cdot$ Pham Le Cong (202417102)}
+  \fancyfoot[R]{\footnotesize Page \thepage\ / \pageref{LastPage}}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+
+% --- Plain PostgreSQL Listing Style ---
+\lstdefinestyle{pgsql}{
+  language=SQL,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=\ttfamily,
+  frame=single,
+  rulecolor=,
+  framerule=0.4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=4pt,
+  belowskip=4pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  morekeywords={RETURNING,ILIKE,SERIAL,BIGINT,BOOLEAN,TEXT,TIMESTAMP,TRIGGER,PROCEDURE,FUNCTION,REPLACE,CONFLICT,DO,NOTHING,EXCLUDED,FILTER,MATERIALIZED,POLICY,SECURITY,DEFINER,INVOKER,RAISE,EXCEPTION,NOTICE,ELSIF,PERFORM,CALL,EXPLAIN,ANALYZE,COALESCE,NULLIF,INTERVAL,LANGUAGE,PLPGSQL,DECLARE,BEGIN,END,IF,THEN,ELSE,EXISTS,DROP,VIEW,INDEX,ROLE,GRANT,REVOKE,COMMIT,ROLLBACK,LIMIT,OFFSET,CASCADE,RESTRICT,UNIQUE,CHECK,DEFAULT,PRIMARY,FOREIGN,KEY,REFERENCES,LEFT,RIGHT,INNER,OUTER,JOIN,USING,GROUP,ORDER,HAVING,DESC,ASC,TRUE,FALSE,CURRENT_TIMESTAMP,BEFORE,AFTER,FOR,EACH,ROW,EXECUTE,NUMERIC,VARCHAR,INT}
+}
+
+% --- Query Header Macro ---
+\newcommand{\queryhead}[2]{%
+  \vspace{6pt}%
+  \noindent\textbf{#1} --- \texttt{#2}\par%
+  \vspace{2pt}%
+}
+
+% --- Plain ERD Placeholder ---
+\newcommand{\erddiagram}{%
+  \begin{center}
+    \fbox{\parbox{0.94\textwidth}{\centering\vspace{16pt}\small\textit{[Upload \texttt{sql/ERD.png} to the project to display the 18-table 3NF ERD diagram]}\vspace{16pt}}}
+    \par\vspace{4pt}{\footnotesize\textit{Figure 1: 18-table 3NF ERD diagram (DBeaver)}}
+  \end{center}
+}
+
+% --- Plain Screenshot Placeholder ---
+\newcommand{\screenshotbox}[2]{%
+  \begin{center}
+    \fbox{\parbox{0.94\textwidth}{\centering\vspace{5pt}\scriptsize\textit{[Insert result screenshot for #2 here --- \detokenize{screenshots/#1}]}\vspace{5pt}}}
+  \end{center}
+}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries DATABASE FINAL PROJECT REPORT\par}
+  \vspace{4pt}
+  \hrule height 0.8pt
+\end{center}
+\vspace{6pt}
+
+\textbf{Topic}: Academic Management Database System (HUST QLDT --- Academic Management System) \\
+\textbf{DBMS}: PostgreSQL (\texttt{academic\_mgmt}) --- Demo Application: Java JDBC Terminal \\
+\textbf{Group 7}:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item Bui Duc Son --- 202417193
+\item Pham Duc Gia Bao --- 202417101
+\item Pham Le Cong --- 202417102
+\end{itemize}
+
+\vspace{4pt}
+
+\section*{PART 1. PROBLEM DESCRIPTION AND REAL-WORLD BUSINESS PROCESSES}
+\addcontentsline{toc}{section}{PART 1. PROBLEM DESCRIPTION AND REAL-WORLD BUSINESS PROCESSES}
+
+\subsection*{1.1. Context and Objectives}
+\addcontentsline{toc}{subsection}{1.1. Context and Objectives}
+At large universities such as Hanoi University of Science and Technology (the QLDT system), each semester involves thousands of students, hundreds of lecturers, and thousands of credit-based class sections. Managing these separately with spreadsheets easily leads to teaching schedule conflicts, overcrowded classrooms, over-enrollment due to concurrent race conditions, grade conversion errors, or missed prerequisites and tuition debts.
+
+The objective of this project is to build a \textbf{normalized relational database (3NF) on PostgreSQL} combined with a \textbf{Java JDBC Terminal application} to manage the end-to-end academic lifecycle of students: from curriculum setup, class opening, concurrency-safe credit registration, grading and grade locking, GPA/CPA calculation \& academic warnings, to tuition management -- payments and system audit logging.
+
+\subsection*{1.2. Six Core Business Processes}
+\addcontentsline{toc}{subsection}{1.2. Six Core Business Processes}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=3pt]
+\item \textbf{Academic Setup \& Class Opening (\texttt{Academic Setup})}: Academic Affairs creates the semester (\texttt{20261}), configures registration time windows, and sets tuition per credit. Faculties/Institutes update curricula (\texttt{IT-E7}, \texttt{IT-1}, \texttt{IT-2}), prerequisites, propose class sections, assign lecturers and rooms, and assign class periods so that lecturer/room schedules do not overlap and section capacity does not exceed room capacity.
+\item \textbf{Course Registration (\texttt{Course Registration})}: During the registration window, students browse open sections and register online. The system simultaneously checks 5 conditions within a single transaction using row-level locking \texttt{SELECT ... FOR UPDATE}:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item The student has no outstanding tuition debt from previous semesters (\texttt{total\_amount > paid\_amount}).
+\item No duplicate registration for the same course in the same semester.
+\item All prerequisite courses have been passed (\texttt{LOCKED} and grade not equal to \texttt{F}).
+\item The schedule of the desired section does not overlap in day/period with already registered sections in the same semester.
+\item Total credits in the semester do not exceed \texttt{max\_credits\_allowed} (24 credits normal; 18/14/12 if on academic warning) and actual enrollment is \texttt{< max\_capacity}.
+\item At the end of registration, Academic Affairs runs the procedure \texttt{sp\_cancel\_under\_enrolled\_sections} to cancel sections below minimum enrollment (\texttt{min\_capacity}) and automatically recalculate tuition for affected students.
+\end{itemize}
+\item \textbf{Teaching, Grading \& Grade Locking (\texttt{Teaching \& Assessment})}: Lecturers view teaching schedules and class rosters (\texttt{vw\_student\_transcript}), enter midterm and final scores (weight sum \texttt{midterm\_weight + final\_weight = 1.00}), and submit for approval (\texttt{SUBMITTED}). Triggers automatically compute the 10-point total score (rounded to 1 decimal place), convert to letter grade (\texttt{A+}, \texttt{A}, \texttt{B+}, \texttt{B}, \texttt{C+}, \texttt{C}, \texttt{D+}, \texttt{D}, \texttt{F}) and 4.0 scale. Academic Affairs approves and locks grades (\texttt{sp\_lock\_section\_grades}); once \texttt{LOCKED}, lecturers cannot update or delete them unless authorized by Academic Affairs (\texttt{app.allow\_locked\_grade\_edit = 'true'}).
+\item \textbf{Academic Results \& Warnings (\texttt{Academic Results \& Warnings})}: The system calculates semester GPA (\texttt{vw\_student\_gpa}) and cumulative CPA using the highest grade per course (\texttt{vw\_student\_cpa}). The function \texttt{fn\_evaluate\_academic\_warnings} evaluates total failed credits (locked \texttt{F} grades): \texttt{<= 8} (\texttt{ACTIVE}, 24 cr), \texttt{9..16} (\texttt{WARNING\_1}, 18 cr), \texttt{17..24} (\texttt{WARNING\_2}, 14 cr), \texttt{> 24} (\texttt{WARNING\_3}, 12 cr).
+\item \textbf{Tuition \& Payment Management (\texttt{Tuition \& Payment})}: Tuition is calculated automatically (\texttt{fn\_recalculate\_tuition}) as total valid registered credits multiplied by \texttt{tuition\_per\_credit}. Finance records payment receipts via the procedure \texttt{sp\_record\_tuition\_payment} (which prevents overpaying beyond remaining debt). Students with unpaid debt for a semester are blocked from viewing that semester's grades and from registering for the next semester.
+\item \textbf{System Administration \& Audit Logging (\texttt{Administration \& Audit})}: Administrators manage accounts, roles, and query the \texttt{audit\_logs} table populated automatically by triggers on every change to \texttt{registrations}, \texttt{grades}, \texttt{payments}, \texttt{user\_accounts}, and \texttt{class\_sections}.
+\end{enumerate}
+
+\subsection*{1.3. Real-World Scenarios and Sample Form}
+\addcontentsline{toc}{subsection}{1.3. Real-World Scenarios and Sample Form}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Scenario 1 --- Last-Seat Contention (\texttt{Race Condition})}: Class section \texttt{152001} (\texttt{section\_id = 101}, course \texttt{IT3292}) in semester \texttt{20261} has \texttt{max\_capacity = 3} with 2 students already enrolled (\texttt{202410001} and \texttt{202417193}). Two students \texttt{sv\_bao} (\texttt{202417101}) and \texttt{sv\_cong} (\texttt{202417102}) submit registration simultaneously in two parallel terminals. Thanks to row locking \texttt{SELECT ... FROM class\_sections WHERE section\_id = 101 FOR UPDATE OF cs}, the first session takes the 3rd seat (\texttt{3/3}), while the second waits for commit, then re-reads \texttt{enrolled = 3 >= 3} and receives \texttt{"Class section is full"} without overflowing capacity.
+\item \textbf{Scenario 2 --- Tuition Debt \& Prerequisite Blocking}: Student \texttt{sv\_an} (\texttt{202410001}) owes 4,500,000 VND for semester \texttt{20251} (6 credits $\times$ 750,000 VND), having paid only 1,500,000 VND (\texttt{PARTIAL}, 3,000,000 VND remaining), so they are blocked from viewing \texttt{20251} grades and registering for \texttt{20261} until Finance collects the balance. Student \texttt{sv\_binh} (\texttt{202410002}) failed 10 credits in \texttt{20251}, so academic warning evaluation moves them to \texttt{WARNING\_1} (18-credit limit) and blocks registration for \texttt{IT3292} due to missing prerequisite \texttt{IT1110}.
+\item \textbf{Sample Form --- Class Section Information \& Academic Record}:
+\end{itemize}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.30\textwidth-2\tabcolsep\relax} >{\raggedright\arraybackslash}p{\dimexpr0.70\textwidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Field} & \textbf{Sample Actual Data in Database (\texttt{academic\_mgmt})} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Field} & \textbf{Sample Actual Data in Database (\texttt{academic\_mgmt})} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Section Code / Course ID / Name & \texttt{152001} (\texttt{section\_id=101}) / \texttt{IT3292} / \texttt{Database Systems} (3 credits) \\
+Lecturer / Room / Schedule & \texttt{GV001} (\texttt{Nguyen Van Cuong}) / \texttt{B1-301} (capacity 60) / Monday, Periods 1--3 \\
+Sample Grade Conversion (\texttt{sv\_son}, \texttt{IT1110}) & Midterm \texttt{8.5} ($\times$0.4) + Final \texttt{9.0} ($\times$0.6) = \texttt{8.8} $\rightarrow$ Letter \texttt{A} $\rightarrow$ 4.0 scale: \texttt{4.00} (\texttt{LOCKED}) \\
+Sample Tuition Debt (\texttt{sv\_an}, \texttt{20251}) & Credits: \texttt{6} $|$ Unit Price: \texttt{750,000 VND} $|$ Total Due: \texttt{4,500,000 VND} $|$ Paid: \texttt{1,500,000 VND} $|$ Remaining: \texttt{3,000,000 VND} (\texttt{PARTIAL}) \\
+\end{longtable}
+\endgroup
+
+\newpage
+\section*{PART 2. USER ROLES AND FUNCTIONS}
+\addcontentsline{toc}{section}{PART 2. USER ROLES AND FUNCTIONS}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.24\textwidth-2\tabcolsep\relax} >{\raggedright\arraybackslash}p{\dimexpr0.22\textwidth-2\tabcolsep\relax} >{\raggedright\arraybackslash}p{\dimexpr0.54\textwidth-2\tabcolsep\relax}}
+\toprule
+\textbf{User Group (\texttt{role\_name})} & \textbf{Sample Accounts (PW: \texttt{123456})} & \textbf{Main Functions in System \& Java Terminal} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{User Group (\texttt{role\_name})} & \textbf{Sample Accounts (PW: \texttt{123456})} & \textbf{Main Functions in System \& Java Terminal} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{1. Student (\texttt{STUDENT})} & \texttt{sv\_son}, \texttt{sv\_bao}, \texttt{sv\_cong}, \texttt{sv\_an}, \texttt{sv\_binh}, \texttt{sv\_chi}..\texttt{sv\_oanh} (15 sample accounts) & View personal profile \& academic status; view curriculum; search/paginate open sections; register/drop courses (5-rule check + \texttt{FOR UPDATE}); view timetable; view grades \& GPA/CPA (blocked if tuition unpaid); view tuition debt \& payment receipt history (isolated to own rows via PostgreSQL RLS on \texttt{db\_student}). \\
+\textbf{2. Lecturer (\texttt{LECTURER})} & \texttt{gv001}..\texttt{gv007} (7 sample accounts) & View teaching schedule by semester; view class rosters; enter/edit midterm and final scores for unlocked grades; submit grade sheets (\texttt{DRAFT} $\rightarrow$ \texttt{SUBMITTED}, restricted to own sections via RLS on \texttt{db\_lecturer}). \\
+\textbf{3. Academic Affairs (\texttt{ACADEMIC\_AFFAIRS})} & \texttt{academic} & Full academic control: CRUD courses \& prerequisites; create semesters \& adjust registration windows; open sections, assign lecturers/rooms/schedules (trigger checks conflict/capacity); cancel under-enrolled sections (\texttt{sp\_cancel\_under\_enrolled\_sections}); approve \& lock grades (\texttt{LOCKED}) or authorized unlock; run academic warning evaluation (\texttt{fn\_evaluate\_academic\_warnings}); view grade distribution statistics (\texttt{vw\_grade\_distribution}). \\
+\textbf{4. Faculty Staff (\texttt{FACULTY\_STAFF})} & \texttt{faculty} & Search/create courses, manage prerequisites, propose/open class sections, update lecturer/room/schedule assignments, and view grade distribution reports (blocked from grade locking, semester opening, section cancellation, and academic warnings reserved for Academic Affairs). \\
+\textbf{5. Finance (\texttt{FINANCE})} & \texttt{finance} & Configure tuition per credit per semester; bulk-recalculate semester tuition; filter unpaid/partial debt lists (\texttt{vw\_tuition\_debt}); record payments safely against overpayment (\texttt{FOR UPDATE} / \texttt{sp\_record\_tuition\_payment}); export collection and debt summary reports by semester. \\
+\textbf{6. Administrator (\texttt{ADMIN})} & \texttt{admin} & View roles \& accounts; create new accounts (SHA-256 hashed); activate/deactivate accounts; change user roles; query system audit logs (\texttt{audit\_logs}) with pagination and table filtering. \\
+\end{longtable}
+\endgroup
+
+\newpage
+\section*{PART 3. DATABASE DESIGN}
+\addcontentsline{toc}{section}{PART 3. DATABASE DESIGN}
+
+\subsection*{3.1. Entity -- Relationship Diagram (ERD)}
+\addcontentsline{toc}{subsection}{3.1. Entity -- Relationship Diagram (ERD)}
+
+\erddiagram
+
+\subsection*{3.2. List of 18 Tables, Primary Keys, Foreign Keys, and 3NF Constraints}
+\addcontentsline{toc}{subsection}{3.2. List of 18 Tables, Primary Keys, Foreign Keys, and 3NF Constraints}
+
+The \texttt{academic\_mgmt} database consists of \textbf{18 tables} (meeting the $\ge 8$ table requirement with no transitive functional dependencies --- \texttt{registrations} stores only \texttt{student\_id} and \texttt{section\_id}, deriving \texttt{course\_id} and \texttt{semester\_id} via \texttt{class\_sections}):
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{longtable}{>{\centering\arraybackslash}p{\dimexpr0.05\textwidth-2\tabcolsep\relax} >{\raggedright\arraybackslash}p{\dimexpr0.17\textwidth-2\tabcolsep\relax} >{\raggedright\arraybackslash}p{\dimexpr0.18\textwidth-2\tabcolsep\relax} >{\raggedright\arraybackslash}p{\dimexpr0.26\textwidth-2\tabcolsep\relax} >{\raggedright\arraybackslash}p{\dimexpr0.34\textwidth-2\tabcolsep\relax}}
+\toprule
+\textbf{No.} & \textbf{Table Name} & \textbf{Primary Key (PK)} & \textbf{Foreign Key (FK)} & \textbf{Key Integrity Constraints} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{No.} & \textbf{Table Name} & \textbf{Primary Key (PK)} & \textbf{Foreign Key (FK)} & \textbf{Key Integrity Constraints} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & \texttt{roles} & \texttt{role\_id} & \textit{(No FK --- root lookup)} & \texttt{role\_name UNIQUE NOT NULL} \\
+2 & \texttt{user\_accounts} & \texttt{user\_id} & \texttt{role\_id $\rightarrow$ roles} & \texttt{username UNIQUE}, \texttt{email UNIQUE}, \texttt{is\_active DEFAULT TRUE} \\
+3 & \texttt{faculties} & \texttt{faculty\_id} & \textit{(No FK --- root lookup)} & \texttt{faculty\_code UNIQUE NOT NULL}, \texttt{faculty\_name NOT NULL} \\
+4 & \texttt{programs} & \texttt{program\_id} & \texttt{faculty\_id $\rightarrow$ faculties} & \texttt{program\_code UNIQUE}, \texttt{CHECK (total\_credits\_required > 0)} \\
+5 & \texttt{students} & \texttt{student\_id} & \texttt{user\_id $\rightarrow$ user\_accounts}, \texttt{program\_id $\rightarrow$ programs} & \texttt{user\_id UNIQUE}, \texttt{CHECK (gender IN ('M','F'))}, \texttt{CHECK (academic\_status IN (...))}, \texttt{DEFAULT 24}, \texttt{CHECK (max\_credits\_allowed > 0)} \\
+6 & \texttt{lecturers} & \texttt{lecturer\_id} & \texttt{user\_id $\rightarrow$ user\_accounts}, \texttt{faculty\_id $\rightarrow$ faculties} & \texttt{user\_id UNIQUE NOT NULL} \\
+7 & \texttt{courses} & \texttt{course\_id} & \texttt{faculty\_id $\rightarrow$ faculties} & \texttt{CHECK (credits > 0)}, \texttt{DEFAULT 0.40/0.60}, \texttt{CHECK (midterm\_weight + final\_weight = 1.00)} \\
+8 & \texttt{curricula} & \texttt{(program\_id, course\_id)} & \texttt{program\_id $\rightarrow$ programs}, \texttt{course\_id $\rightarrow$ courses} & \texttt{CHECK (recommended\_term > 0)}, \texttt{is\_mandatory DEFAULT TRUE} \\
+9 & \texttt{course\_prerequisites} & \texttt{(course\_id, prereq\_course\_id)} & \texttt{course\_id $\rightarrow$ courses}, \texttt{prereq\_course\_id $\rightarrow$ courses} & \texttt{CHECK (course\_id <> prereq\_course\_id)} \\
+10 & \texttt{semesters} & \texttt{semester\_id} & \textit{(No FK --- root lookup)} & \texttt{CHECK (end\_date > start\_date)}, \texttt{CHECK (reg\_end > reg\_start)}, \texttt{CHECK (tuition\_per\_credit > 0)}, \texttt{is\_current DEFAULT FALSE} \\
+11 & \texttt{rooms} & \texttt{room\_id} & \textit{(No FK --- root lookup)} & \texttt{CHECK (capacity > 0)}, \texttt{building NOT NULL} \\
+12 & \texttt{class\_sections} & \texttt{section\_id} & \texttt{course\_id $\rightarrow$ courses}, \texttt{semester\_id $\rightarrow$ semesters}, \texttt{lecturer\_id $\rightarrow$ lecturers}, \texttt{room\_id $\rightarrow$ rooms} & \texttt{section\_code UNIQUE}, \texttt{CHECK (max\_capacity > 0)}, \texttt{CHECK (min\_capacity <= max\_capacity)}, \texttt{status DEFAULT 'OPEN'} \\
+13 & \texttt{schedules} & \texttt{schedule\_id} & \texttt{section\_id $\rightarrow$ class\_sections} (\texttt{ON DELETE CASCADE}) & \texttt{UNIQUE (section\_id, day\_of\_week, start\_period)}, \texttt{CHECK (day\_of\_week BETWEEN 1 AND 7)}, \texttt{CHECK (end\_period >= start\_period)} \\
+14 & \texttt{registrations} & \texttt{registration\_id} & \texttt{student\_id $\rightarrow$ students}, \texttt{section\_id $\rightarrow$ class\_sections} & Partial Unique \texttt{uq\_reg\_student\_section\_active}, \texttt{status DEFAULT 'REGISTERED'}, Trigger blocks duplicate course in same term \\
+15 & \texttt{grades} & \texttt{grade\_id} & \texttt{registration\_id $\rightarrow$ registrations}, \texttt{locked\_by $\rightarrow$ user\_accounts} & \texttt{registration\_id UNIQUE}, \texttt{CHECK (midterm\_score BETWEEN 0 AND 10)}, \texttt{CHECK (midterm\_weight + final\_weight = 1.00)}, Trigger computes \& locks grades \\
+16 & \texttt{tuitions} & \texttt{tuition\_id} & \texttt{student\_id $\rightarrow$ students}, \texttt{semester\_id $\rightarrow$ semesters} & \texttt{UNIQUE (student\_id, semester\_id)}, \texttt{CHECK (total\_amount >= 0)}, \texttt{CHECK (paid\_amount >= 0)}, \texttt{status DEFAULT 'UNPAID'} \\
+17 & \texttt{payments} & \texttt{payment\_id} & \texttt{tuition\_id $\rightarrow$ tuitions}, \texttt{recorded\_by $\rightarrow$ user\_accounts} & \texttt{CHECK (amount > 0)}, \texttt{CHECK (payment\_method IN ('CASH','BANK\_TRANSFER','ONLINE'))}, \texttt{paid\_at DEFAULT CURRENT\_TIMESTAMP} \\
+18 & \texttt{audit\_logs} & \texttt{log\_id} & \textit{(No FK --- immutable log)} & \texttt{created\_at DEFAULT CURRENT\_TIMESTAMP}, auto-populated by 5 \texttt{trg\_audit\_*} triggers \\
+\end{longtable}
+\endgroup
+
+\subsection*{3.3. Data Scale and Security Mechanisms}
+\addcontentsline{toc}{subsection}{3.3. Data Scale and Security Mechanisms}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Data Scale (\texttt{04\_seed\_data.sql})}: Generated using \texttt{setseed(0.42)} + \texttt{generate\_series}, totaling \textbf{180 students} (\texttt{15} sample + \texttt{165} bulk), \textbf{20 lecturers} (\texttt{7} sample + \texttt{13} bulk), \textbf{24 courses}, \textbf{5 semesters} (\texttt{20241}, \texttt{20242}, \texttt{20251}, \texttt{20252}, \texttt{20261}), \textbf{109 class sections}, \textbf{1,637 registrations}, \textbf{1,637 grade records}, \textbf{833 tuition invoices}, \textbf{\textasciitilde{}667 payment receipts}, and \textbf{> 4,200 audit log rows} --- far exceeding the 1,000-row minimum for main tables.
+\item \textbf{Security, Role-Based Access \& Row-Level Security (\texttt{05\_roles\_security.sql})}: The bootstrap account \texttt{app\_user} follows least privilege (read-only public lookups and \texttt{SECURITY DEFINER} functions such as \texttt{fn\_authenticate\_user}, \texttt{fn\_demo\_*}; direct queries on \texttt{students}, \texttt{user\_accounts}, \texttt{grades}, \texttt{tuitions}, \texttt{payments}, \texttt{audit\_logs} fail immediately with \texttt{SQLState 42501}). After login, Java switches to the role-specific PostgreSQL account (\texttt{db\_student}, \texttt{db\_lecturer}, \texttt{db\_academic}, \texttt{db\_faculty}, \texttt{db\_finance}, \texttt{db\_admin}), combined with column-level privileges (hiding \texttt{user\_accounts.password\_hash}) and \textbf{Row-Level Security (\texttt{CREATE POLICY})} on 6 sensitive tables to isolate student/lecturer data. All Java queries use parameterized \texttt{PreparedStatement} (\texttt{?}).
+\end{itemize}
+
+\vspace{4pt}
+
+\section*{PART 4. TEAM TASK ASSIGNMENT TABLE}
+\addcontentsline{toc}{section}{PART 4. TEAM TASK ASSIGNMENT TABLE}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.16\textwidth-2\tabcolsep\relax} >{\raggedright\arraybackslash}p{\dimexpr0.36\textwidth-2\tabcolsep\relax} >{\raggedright\arraybackslash}p{\dimexpr0.24\textwidth-2\tabcolsep\relax} >{\raggedright\arraybackslash}p{\dimexpr0.24\textwidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Member (ID)} & \textbf{Database Module \& Report Responsibility} & \textbf{Java Code / Spec-Kit Responsibility} & \textbf{Individual Queries (20 Queries)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Member (ID)} & \textbf{Database Module \& Report Responsibility} & \textbf{Java Code / Spec-Kit Responsibility} & \textbf{Individual Queries (20 Queries)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{Bui Duc Son} (\texttt{202417193}) & Design \texttt{01\_schema.sql} (Academics \& Scheduling: \texttt{faculties}, \texttt{courses}, \texttt{curricula}, \texttt{course\_prerequisites}, \texttt{rooms}, \texttt{class\_sections}, \texttt{schedules}); schedule/capacity triggers; Report Parts 1 \& 3; slide consolidation. & \texttt{AcademicDao.java}, \texttt{Course.java}, \texttt{ClassSection.java}, Spec \texttt{spec.md} \& \texttt{data-model.md}. & \textbf{20 queries (\texttt{202417193\_bui\_duc\_son.sql})}: 10 Basic (7 SELECT + 3 DML) + 10 Advanced covering 10 techniques (Backup \texttt{rooms}). \\
+\textbf{Pham Duc Gia Bao} (\texttt{202417101}) & Design \texttt{02\_views\_triggers.sql} (\texttt{programs}, \texttt{students}, \texttt{lecturers}, \texttt{registrations}, \texttt{grades}); GPA/CPA views, academic warning function, grade-locking procedure; data seeding \texttt{04\_seed\_data.sql}. & \texttt{RegistrationDao.java}, \texttt{GradeDao.java}, \texttt{GradeRecord.java}, \texttt{FOR UPDATE} transaction demo. & \textbf{20 queries (\texttt{202417101\_pham\_duc\_gia\_bao.sql})}: 10 Basic (7 SELECT + 3 DML) + 10 Advanced covering 10 techniques (Backup \texttt{faculties}). \\
+\textbf{Pham Le Cong} (\texttt{202417102}) & Design \texttt{03\_indexes.sql}, \texttt{05\_roles\_security.sql}, \texttt{06\_demo\_reset.sql}, \texttt{07\_roles\_reset.sql} (\texttt{semesters}, \texttt{tuitions}, \texttt{payments}, \texttt{roles}, \texttt{user\_accounts}, \texttt{audit\_logs}); audit triggers; Project Summary Sheet. & \texttt{Db.java}, \texttt{AuthDao.java}, \texttt{FinanceDao.java}, \texttt{AdminDao.java}, \texttt{DemoDao.java}, \texttt{App.java}, \texttt{traceability-matrix.md}. & \textbf{20 queries (\texttt{202417102\_pham\_le\_cong.sql})}: 10 Basic (7 SELECT + 3 DML) + 10 Advanced covering 10 techniques (Backup \texttt{semesters}). \\
+\end{longtable}
+\endgroup
+
+\newpage
+\section*{PART 5. LIST OF 20 INDIVIDUAL QUERIES PER STUDENT}
+\addcontentsline{toc}{section}{PART 5. LIST OF 20 INDIVIDUAL QUERIES PER STUDENT}
+
+\textit{(Submission note: Execute each query sequentially in pgAdmin/DBeaver or \texttt{psql}, capture a clear screenshot of the result to insert directly below each query, and record a verification video running all 20 queries for each member.)}
+
+\subsection*{5.1. Bui Duc Son --- Student ID: 202417193 (Courses, Curricula, Sections \& Schedules)}
+\addcontentsline{toc}{subsection}{5.1. Bui Duc Son --- Student ID: 202417193 (Courses, Curricula, Sections \& Schedules)}
+
+\queryhead{Query 1}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: List all courses with 3 or more credits along with their managing faculty/institute name, sorted by credits descending and course ID ascending.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT c.course_id, c.course_name, c.credits, c.midterm_weight, c.final_weight, f.faculty_name
+FROM   courses c
+JOIN   faculties f ON f.faculty_id = c.faculty_id
+WHERE  c.credits >= 3
+ORDER  BY c.credits DESC, c.course_id ASC;
+\end{lstlisting}
+\screenshotbox{son/cau_01.png}{Query 1}
+
+\queryhead{Query 2}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Display the Global ICT program curriculum including recommended term, course ID, course name, credits, and mandatory/elective flag.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT cu.recommended_term, c.course_id, c.course_name, c.credits, cu.is_mandatory
+FROM   curricula cu
+JOIN   programs p ON p.program_id = cu.program_id
+JOIN   courses c  ON c.course_id  = cu.course_id
+WHERE  p.program_code = 'IT-E7'
+ORDER  BY cu.recommended_term, c.course_id;
+\end{lstlisting}
+\screenshotbox{son/cau_02.png}{Query 2}
+
+\queryhead{Query 3}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: List courses that have prerequisite requirements, showing both the course name and its prerequisite course name.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT cp.course_id, c1.course_name AS mon_hoc, cp.prereq_course_id, c2.course_name AS mon_tien_quyet
+FROM   course_prerequisites cp
+JOIN   courses c1 ON c1.course_id = cp.course_id
+JOIN   courses c2 ON c2.course_id = cp.prereq_course_id
+ORDER  BY cp.course_id, cp.prereq_course_id;
+\end{lstlisting}
+\screenshotbox{son/cau_03.png}{Query 3}
+
+\queryhead{Query 4}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Summarize the number of rooms, total capacity, and maximum capacity per building, ordered by total capacity descending.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT building, COUNT(*) AS so_phong, SUM(capacity) AS tong_suc_chua, MAX(capacity) AS suc_chua_lon_nhat
+FROM   rooms
+GROUP  BY building
+ORDER  BY tong_suc_chua DESC;
+\end{lstlisting}
+\screenshotbox{son/cau_04.png}{Query 4}
+
+\queryhead{Query 5}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Count the number of class sections and total capacity grouped by semester and section status.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT cs.semester_id, cs.status, COUNT(*) AS so_lop, SUM(cs.max_capacity) AS tong_chi_tieu
+FROM   class_sections cs
+GROUP  BY cs.semester_id, cs.status
+ORDER  BY cs.semester_id DESC, cs.status;
+\end{lstlisting}
+\screenshotbox{son/cau_05.png}{Query 5}
+
+\queryhead{Query 6}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: List rooms used by 3 or more class sections across the entire system.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT r.room_id, r.building, r.capacity, COUNT(cs.section_id) AS so_lop_su_dung
+FROM   rooms r
+JOIN   class_sections cs ON cs.room_id = r.room_id
+GROUP  BY r.room_id, r.building, r.capacity
+HAVING COUNT(cs.section_id) >= 3
+ORDER  BY so_lop_su_dung DESC, r.room_id;
+\end{lstlisting}
+\screenshotbox{son/cau_06.png}{Query 6}
+
+\queryhead{Query 7}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: View the detailed timetable of open sections in semester 20261 including section code, course ID, day, periods, room, and assigned lecturer.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT cs.section_id, cs.section_code, cs.course_id, c.course_name,
+       sc.day_of_week, sc.start_period, sc.end_period, cs.room_id, u.full_name AS giang_vien
+FROM   class_sections cs
+JOIN   courses c          ON c.course_id   = cs.course_id
+JOIN   schedules sc       ON sc.section_id = cs.section_id
+LEFT JOIN lecturers l     ON l.lecturer_id = cs.lecturer_id
+LEFT JOIN user_accounts u ON u.user_id     = l.user_id
+WHERE  cs.semester_id = '20261'
+  AND  cs.status = 'OPEN'
+ORDER  BY sc.day_of_week, sc.start_period, cs.section_id;
+\end{lstlisting}
+\screenshotbox{son/cau_07.png}{Query 7}
+
+\queryhead{Query 8}{Basic (INSERT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Insert a test course with ID IT9991, 3 credits, 40\% midterm weight, and 60\% final weight.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+INSERT INTO courses (course_id, course_name, faculty_id, credits, midterm_weight, final_weight)
+VALUES ('IT9991', 'Cloud Foundations', 1, 3, 0.40, 0.60);
+\end{lstlisting}
+\screenshotbox{son/cau_08.png}{Query 8}
+
+\queryhead{Query 9}{Basic (UPDATE)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Update test course IT9991 to 4 credits and change weights to 30\% midterm and 70\% final.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+UPDATE courses
+SET    credits = 4, midterm_weight = 0.30, final_weight = 0.70
+WHERE  course_id = 'IT9991';
+\end{lstlisting}
+\screenshotbox{son/cau_09.png}{Query 9}
+
+\queryhead{Query 10}{Basic (DELETE)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Delete the test course IT9991 to preserve the baseline dataset.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+DELETE FROM courses
+WHERE  course_id = 'IT9991';
+\end{lstlisting}
+\screenshotbox{son/cau_10.png}{Query 10}
+
+\queryhead{Query 11}{Advanced - Subquery [Group A]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Find all rooms with capacity greater than the average room capacity in the system.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT room_id, building, capacity
+FROM   rooms
+WHERE  capacity > (SELECT AVG(capacity) FROM rooms)
+ORDER  BY capacity DESC, room_id;
+\end{lstlisting}
+\screenshotbox{son/cau_11.png}{Query 11}
+
+\queryhead{Query 12}{Advanced - CTE (WITH) [Group A]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Calculate current enrollment per open section in semester 20261 and filter sections with available seats along with their fill rate.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+WITH section_fill AS (
+    SELECT cs.section_id, cs.section_code, cs.course_id, cs.max_capacity,
+           COUNT(r.registration_id) FILTER (WHERE r.status = 'REGISTERED') AS enrolled
+    FROM   class_sections cs
+    LEFT JOIN registrations r ON r.section_id = cs.section_id
+    WHERE  cs.semester_id = '20261' AND cs.status = 'OPEN'
+    GROUP  BY cs.section_id, cs.section_code, cs.course_id, cs.max_capacity
+)
+SELECT section_id, section_code, course_id, enrolled, max_capacity,
+       (max_capacity - enrolled) AS cho_trong,
+       ROUND(enrolled * 100.0 / max_capacity, 1) AS ty_le_lap_day
+FROM   section_fill
+WHERE  enrolled < max_capacity
+ORDER  BY ty_le_lap_day DESC, section_id;
+\end{lstlisting}
+\screenshotbox{son/cau_12.png}{Query 12}
+
+\queryhead{Query 13}{Advanced - View [Group A]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Create a view summarizing the number of courses and total mandatory/elective credits per program, then query it.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE OR REPLACE VIEW vw_son_curriculum_summary AS
+SELECT p.program_code, p.program_name,
+       COUNT(cu.course_id) AS so_mon,
+       COALESCE(SUM(CASE WHEN cu.is_mandatory THEN c.credits ELSE 0 END), 0) AS tin_chi_bat_buoc,
+       COALESCE(SUM(CASE WHEN NOT cu.is_mandatory THEN c.credits ELSE 0 END), 0) AS tin_chi_tu_chon
+FROM   programs p
+LEFT JOIN curricula cu ON cu.program_id = p.program_id
+LEFT JOIN courses c    ON c.course_id   = cu.course_id
+GROUP  BY p.program_code, p.program_name;
+
+SELECT * FROM vw_son_curriculum_summary ORDER BY program_code;
+\end{lstlisting}
+\screenshotbox{son/cau_13.png}{Query 13}
+
+\queryhead{Query 14}{Advanced - Index [Group A]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Create an index to optimize schedule lookups by day and periods, verify the index definition, and inspect the execution plan.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE INDEX IF NOT EXISTS idx_son_schedules_day_period
+    ON schedules (day_of_week, start_period, end_period);
+
+SELECT indexname, indexdef
+FROM   pg_indexes
+WHERE  tablename = 'schedules' AND indexname = 'idx_son_schedules_day_period';
+
+EXPLAIN ANALYZE
+SELECT section_id, day_of_week, start_period, end_period
+FROM   schedules
+WHERE  day_of_week = 1 AND start_period BETWEEN 1 AND 3;
+\end{lstlisting}
+\screenshotbox{son/cau_14.png}{Query 14}
+
+\queryhead{Query 15}{Advanced - Function [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Write a function taking a course ID and semester ID to return the count of open sections, then test it.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE OR REPLACE FUNCTION fn_son_count_open_sections_by_course(
+    p_course_id   VARCHAR,
+    p_semester_id VARCHAR
+)
+RETURNS INT AS $$
+DECLARE
+    v_count INT;
+BEGIN
+    SELECT COUNT(*) INTO v_count
+    FROM   class_sections
+    WHERE  course_id   = p_course_id
+      AND  semester_id = p_semester_id
+      AND  status      = 'OPEN';
+    RETURN v_count;
+END;
+$$ LANGUAGE plpgsql;
+
+SELECT fn_son_count_open_sections_by_course('IT3292', '20261') AS so_lop_it3292_mo;
+\end{lstlisting}
+\screenshotbox{son/cau_15.png}{Query 15}
+
+\queryhead{Query 16}{Advanced - Procedure [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Write a procedure to update the maximum capacity of a class section with validation, test it, and restore the original value.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE OR REPLACE PROCEDURE sp_son_update_section_capacity(
+    p_section_id  INT,
+    p_new_max_cap INT
+)
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF p_new_max_cap <= 0 THEN
+        RAISE EXCEPTION 'max_capacity must be positive';
+    END IF;
+    UPDATE class_sections
+    SET    max_capacity = p_new_max_cap
+    WHERE  section_id = p_section_id;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Section % not found', p_section_id;
+    END IF;
+END;
+$$;
+
+CALL sp_son_update_section_capacity(102, 45);
+SELECT section_id, section_code, max_capacity FROM class_sections WHERE section_id = 102;
+CALL sp_son_update_section_capacity(102, 40);
+\end{lstlisting}
+\screenshotbox{son/cau_16.png}{Query 16}
+
+\queryhead{Query 17}{Advanced - Trigger [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Create a trigger preventing direct bidirectional prerequisite cycles between two courses and demonstrate it firing.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE OR REPLACE FUNCTION fn_son_no_reverse_prereq()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM course_prerequisites
+        WHERE  course_id = NEW.prereq_course_id
+          AND  prereq_course_id = NEW.course_id
+    ) THEN
+        RAISE EXCEPTION 'Direct prerequisite cycle detected between % and %', NEW.course_id, NEW.prereq_course_id;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_son_check_prereq_cycle ON course_prerequisites;
+CREATE TRIGGER trg_son_check_prereq_cycle
+BEFORE INSERT OR UPDATE ON course_prerequisites
+FOR EACH ROW EXECUTE FUNCTION fn_son_no_reverse_prereq();
+
+DO $$
+BEGIN
+    INSERT INTO course_prerequisites (course_id, prereq_course_id)
+    VALUES ('IT1110', 'IT3230');
+EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'Trigger fired as expected: %', SQLERRM;
+END $$;
+\end{lstlisting}
+\screenshotbox{son/cau_17.png}{Query 17}
+
+\queryhead{Query 18}{Advanced - Transaction [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Execute a transaction inserting a new room and rolling it back, and demonstrate aborting when room capacity is below the minimum threshold.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+BEGIN;
+INSERT INTO rooms (room_id, building, capacity) VALUES ('C7-999', 'C7', 35);
+SELECT room_id, capacity FROM rooms WHERE room_id = 'C7-999';
+ROLLBACK;
+
+DO $$
+DECLARE
+    v_cap INT := 5;
+BEGIN
+    IF v_cap < 15 THEN
+        RAISE EXCEPTION 'Transaction aborted: room capacity (%) below minimum 15', v_cap;
+    END IF;
+    INSERT INTO rooms (room_id, building, capacity) VALUES ('C7-999', 'C7', v_cap);
+EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'Rolled back cleanly: %', SQLERRM;
+END $$;
+
+SELECT room_id FROM rooms WHERE room_id = 'C7-999';
+\end{lstlisting}
+\screenshotbox{son/cau_18.png}{Query 18}
+
+\queryhead{Query 19}{Advanced - Role/Permission [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Create a scheduler role, grant SELECT on courses and rooms, grant SELECT/INSERT/UPDATE on schedules, revoke INSERT on schedules, and verify privileges.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'role_son_scheduler') THEN
+        CREATE ROLE role_son_scheduler;
+    END IF;
+END $$;
+
+GRANT SELECT ON courses, rooms TO role_son_scheduler;
+GRANT SELECT, INSERT, UPDATE ON schedules TO role_son_scheduler;
+REVOKE INSERT ON schedules FROM role_son_scheduler;
+
+SELECT grantee, table_name, privilege_type
+FROM   information_schema.role_table_grants
+WHERE  grantee = 'role_son_scheduler'
+ORDER  BY table_name, privilege_type;
+\end{lstlisting}
+\screenshotbox{son/cau_19.png}{Query 19}
+
+\queryhead{Query 20}{Advanced - Backup/Restore [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Back up the \texttt{rooms} lookup table (no foreign keys) to a file, restore it into a test database, and verify row counts.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+-- Terminal commands (PowerShell / cmd):
+--   pg_dump -U postgres -d academic_mgmt -t rooms -f rooms_backup.sql
+--   psql -U postgres -d kiemtra -f rooms_backup.sql
+--   psql -U postgres -d kiemtra -c "SELECT COUNT(*) AS rooms_restored FROM rooms;"
+SELECT COUNT(*) AS rooms_source_count FROM rooms;
+\end{lstlisting}
+\screenshotbox{son/cau_20.png}{Query 20}
+
+\newpage
+\subsection*{5.2. Pham Duc Gia Bao --- Student ID: 202417101 (Students, Lecturers, Registrations \& Grades)}
+\addcontentsline{toc}{subsection}{5.2. Pham Duc Gia Bao --- Student ID: 202417101 (Students, Lecturers, Registrations \& Grades)}
+
+\queryhead{Query 1}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: List all K69 cohort students in the Global ICT program with student ID, full name, date of birth, gender, and academic status.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT s.student_id, u.full_name, s.dob, s.gender, s.academic_status, p.program_code
+FROM   students s
+JOIN   user_accounts u ON u.user_id    = s.user_id
+JOIN   programs p      ON p.program_id = s.program_id
+WHERE  s.cohort = 'K69'
+  AND  p.program_code = 'IT-E7'
+ORDER  BY s.student_id;
+\end{lstlisting}
+\screenshotbox{bao/cau_01.png}{Query 1}
+
+\queryhead{Query 2}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Count the number of students enrolled in each training program and cohort.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT p.program_code, p.program_name, s.cohort, COUNT(*) AS so_sinh_vien
+FROM   students s
+JOIN   programs p ON p.program_id = s.program_id
+GROUP  BY p.program_code, p.program_name, s.cohort
+ORDER  BY p.program_code, s.cohort;
+\end{lstlisting}
+\screenshotbox{bao/cau_02.png}{Query 2}
+
+\queryhead{Query 3}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: List active course registrations in semester 20261 along with student full name, section code, and course ID.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT r.registration_id, r.student_id, u.full_name, cs.section_code, cs.course_id, r.registered_at
+FROM   registrations r
+JOIN   students s        ON s.student_id  = r.student_id
+JOIN   user_accounts u   ON u.user_id     = s.user_id
+JOIN   class_sections cs ON cs.section_id = r.section_id
+WHERE  cs.semester_id = '20261'
+  AND  r.status = 'REGISTERED'
+ORDER  BY r.registration_id
+LIMIT  30;
+\end{lstlisting}
+\screenshotbox{bao/cau_03.png}{Query 3}
+
+\queryhead{Query 4}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Calculate the average 10-point total score and count of A/A+ grades per course with locked grades in semester 20241.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT cs.course_id, c.course_name,
+       COUNT(*) AS so_sv_co_diem,
+       ROUND(AVG(g.total_score), 2) AS diem_tb,
+       COUNT(*) FILTER (WHERE g.letter_grade IN ('A', 'A+')) AS so_diem_a
+FROM   grades g
+JOIN   registrations r   ON r.registration_id = g.registration_id
+JOIN   class_sections cs ON cs.section_id     = r.section_id
+JOIN   courses c         ON c.course_id       = cs.course_id
+WHERE  cs.semester_id = '20241'
+  AND  g.status = 'LOCKED'
+GROUP  BY cs.course_id, c.course_name
+ORDER  BY diem_tb DESC;
+\end{lstlisting}
+\screenshotbox{bao/cau_04.png}{Query 4}
+
+\queryhead{Query 5}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: List all lecturers assigned to teach 2 or more class sections.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT l.lecturer_id, u.full_name, l.title, f.faculty_code, COUNT(cs.section_id) AS so_lop_day
+FROM   lecturers l
+JOIN   user_accounts u   ON u.user_id    = l.user_id
+JOIN   faculties f       ON f.faculty_id = l.faculty_id
+JOIN   class_sections cs ON cs.lecturer_id = l.lecturer_id
+GROUP  BY l.lecturer_id, u.full_name, l.title, f.faculty_code
+HAVING COUNT(cs.section_id) >= 2
+ORDER  BY so_lop_day DESC, l.lecturer_id;
+\end{lstlisting}
+\screenshotbox{bao/cau_05.png}{Query 5}
+
+\queryhead{Query 6}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Find the top 10 students with the highest total scores in course IT3292 across semesters with locked grades.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT r.student_id, u.full_name, cs.semester_id, g.midterm_score, g.final_score, g.total_score, g.letter_grade
+FROM   grades g
+JOIN   registrations r   ON r.registration_id = g.registration_id
+JOIN   class_sections cs ON cs.section_id     = r.section_id
+JOIN   students s        ON s.student_id      = r.student_id
+JOIN   user_accounts u   ON u.user_id         = s.user_id
+WHERE  cs.course_id = 'IT3292'
+  AND  g.status = 'LOCKED'
+ORDER  BY g.total_score DESC, g.final_score DESC
+LIMIT  10;
+\end{lstlisting}
+\screenshotbox{bao/cau_06.png}{Query 6}
+
+\queryhead{Query 7}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Summarize total registered credits per student in semester 20261, showing only students taking 3 or more credits.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT r.student_id, u.full_name, SUM(c.credits) AS tong_tin_chi, COUNT(*) AS so_mon
+FROM   registrations r
+JOIN   class_sections cs ON cs.section_id = r.section_id
+JOIN   courses c         ON c.course_id   = cs.course_id
+JOIN   students s        ON s.student_id  = r.student_id
+JOIN   user_accounts u   ON u.user_id     = s.user_id
+WHERE  cs.semester_id = '20261'
+  AND  r.status = 'REGISTERED'
+GROUP  BY r.student_id, u.full_name
+HAVING SUM(c.credits) >= 3
+ORDER  BY tong_tin_chi DESC, r.student_id
+LIMIT  30;
+\end{lstlisting}
+\screenshotbox{bao/cau_07.png}{Query 7}
+
+\queryhead{Query 8}{Basic (INSERT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Insert a test registration for student 202417102 into open section 106 (course IT3283) in semester 20261.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+INSERT INTO registrations (student_id, section_id, status)
+VALUES ('202417102', 106, 'REGISTERED');
+\end{lstlisting}
+\screenshotbox{bao/cau_08.png}{Query 8}
+
+\queryhead{Query 9}{Basic (UPDATE)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Update the test registration of student 202417102 in section 106 to DROPPED status.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+UPDATE registrations
+SET    status = 'DROPPED'
+WHERE  student_id = '202417102' AND section_id = 106 AND status = 'REGISTERED';
+\end{lstlisting}
+\screenshotbox{bao/cau_09.png}{Query 9}
+
+\queryhead{Query 10}{Basic (DELETE)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Delete the dropped test registration for student 202417102 in section 106 to preserve the baseline dataset.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+DELETE FROM registrations
+WHERE  student_id = '202417102' AND section_id = 106 AND status = 'DROPPED';
+\end{lstlisting}
+\screenshotbox{bao/cau_10.png}{Query 10}
+
+\queryhead{Query 11}{Advanced - Subquery [Group A]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Find all students who have not registered for any class section in semester 20261.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT s.student_id, u.full_name, p.program_code, s.cohort
+FROM   students s
+JOIN   user_accounts u ON u.user_id    = s.user_id
+JOIN   programs p      ON p.program_id = s.program_id
+WHERE  s.student_id NOT IN (
+    SELECT r.student_id
+    FROM   registrations r
+    JOIN   class_sections cs ON cs.section_id = r.section_id
+    WHERE  cs.semester_id = '20261'
+      AND  r.status = 'REGISTERED'
+)
+ORDER  BY s.student_id
+LIMIT  30;
+\end{lstlisting}
+\screenshotbox{bao/cau_11.png}{Query 11}
+
+\queryhead{Query 12}{Advanced - CTE (WITH) [Group A]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Compute each student's GPA for semester 20241 and list the top 15 students with GPA 3.20 or higher.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+WITH gpa_20241 AS (
+    SELECT r.student_id,
+           SUM(c.credits) AS tong_tin_chi,
+           ROUND(SUM(g.grade_point * c.credits) / NULLIF(SUM(c.credits), 0), 2) AS gpa
+    FROM   registrations r
+    JOIN   class_sections cs ON cs.section_id     = r.section_id
+    JOIN   courses c         ON c.course_id       = cs.course_id
+    JOIN   grades g          ON g.registration_id = r.registration_id
+    WHERE  cs.semester_id = '20241'
+      AND  r.status = 'REGISTERED'
+      AND  g.status = 'LOCKED'
+      AND  g.grade_point IS NOT NULL
+    GROUP  BY r.student_id
+)
+SELECT t.student_id, u.full_name, t.tong_tin_chi, t.gpa
+FROM   gpa_20241 t
+JOIN   students s      ON s.student_id = t.student_id
+JOIN   user_accounts u ON u.user_id    = s.user_id
+WHERE  t.gpa >= 3.20
+ORDER  BY t.gpa DESC, t.student_id
+LIMIT  15;
+\end{lstlisting}
+\screenshotbox{bao/cau_12.png}{Query 12}
+
+\queryhead{Query 13}{Advanced - View [Group A]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Create a view calculating total failed credits (locked F grades) per student, then query students with debt credits.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE OR REPLACE VIEW vw_bao_student_debt_credits AS
+SELECT s.student_id,
+       u.full_name,
+       p.program_code,
+       COALESCE(SUM(c.credits), 0)::INT AS tin_chi_no
+FROM   students s
+JOIN   user_accounts u      ON u.user_id    = s.user_id
+JOIN   programs p           ON p.program_id = s.program_id
+LEFT JOIN registrations r   ON r.student_id = s.student_id AND r.status = 'REGISTERED'
+LEFT JOIN grades g          ON g.registration_id = r.registration_id AND g.status = 'LOCKED' AND g.letter_grade = 'F'
+LEFT JOIN class_sections cs ON cs.section_id = r.section_id AND g.grade_id IS NOT NULL
+LEFT JOIN courses c         ON c.course_id   = cs.course_id
+GROUP  BY s.student_id, u.full_name, p.program_code;
+
+SELECT * FROM vw_bao_student_debt_credits WHERE tin_chi_no > 0 ORDER BY tin_chi_no DESC, student_id LIMIT 20;
+\end{lstlisting}
+\screenshotbox{bao/cau_13.png}{Query 13}
+
+\queryhead{Query 14}{Advanced - Index [Group A]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Create a partial index supporting letter grade statistics on locked grade records, verify the index, and inspect the execution plan.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE INDEX IF NOT EXISTS idx_bao_grades_locked_letter
+    ON grades (letter_grade)
+    WHERE status = 'LOCKED';
+
+SELECT indexname, indexdef
+FROM   pg_indexes
+WHERE  tablename = 'grades' AND indexname = 'idx_bao_grades_locked_letter';
+
+EXPLAIN ANALYZE
+SELECT COUNT(*) FROM grades WHERE status = 'LOCKED' AND letter_grade = 'F';
+\end{lstlisting}
+\screenshotbox{bao/cau_14.png}{Query 14}
+
+\queryhead{Query 15}{Advanced - Function [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Write a function accepting a student ID and returning their current cumulative GPA (CPA), then test it.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE OR REPLACE FUNCTION fn_bao_get_student_cpa(p_student_id VARCHAR)
+RETURNS NUMERIC(3,2) AS $$
+DECLARE
+    v_cpa NUMERIC(3,2);
+BEGIN
+    SELECT cpa INTO v_cpa
+    FROM   vw_student_cpa
+    WHERE  student_id = p_student_id;
+    RETURN COALESCE(v_cpa, 0.00);
+END;
+$$ LANGUAGE plpgsql;
+
+SELECT s.student_id, fn_bao_get_student_cpa(s.student_id) AS cpa_hien_tai
+FROM   students s
+WHERE  s.student_id IN ('202417193', '202417101', '202417102', '202410002')
+ORDER  BY s.student_id;
+\end{lstlisting}
+\screenshotbox{bao/cau_15.png}{Query 15}
+
+\queryhead{Query 16}{Advanced - Procedure [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Write a procedure to update a student's credit limit within the range 12 to 28, test it, and restore the original value.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE OR REPLACE PROCEDURE sp_bao_update_student_credit_limit(
+    p_student_id VARCHAR,
+    p_new_limit  INT
+)
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF p_new_limit < 12 OR p_new_limit > 28 THEN
+        RAISE EXCEPTION 'Credit limit (%) must be between 12 and 28', p_new_limit;
+    END IF;
+    UPDATE students
+    SET    max_credits_allowed = p_new_limit
+    WHERE  student_id = p_student_id;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Student % not found', p_student_id;
+    END IF;
+END;
+$$;
+
+CALL sp_bao_update_student_credit_limit('202417102', 26);
+SELECT student_id, max_credits_allowed FROM students WHERE student_id = '202417102';
+CALL sp_bao_update_student_credit_limit('202417102', 24);
+\end{lstlisting}
+\screenshotbox{bao/cau_16.png}{Query 16}
+
+\queryhead{Query 17}{Advanced - Trigger [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Create a trigger blocking dismissed students from registering for new class sections and demonstrate it firing.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE OR REPLACE FUNCTION fn_bao_check_student_active_reg()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_status VARCHAR(20);
+BEGIN
+    SELECT academic_status INTO v_status
+    FROM   students
+    WHERE  student_id = NEW.student_id;
+
+    IF v_status = 'DISMISSED' THEN
+        RAISE EXCEPTION 'Student % is DISMISSED and cannot register for classes', NEW.student_id;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_bao_prevent_dismissed_reg ON registrations;
+CREATE TRIGGER trg_bao_prevent_dismissed_reg
+BEFORE INSERT ON registrations
+FOR EACH ROW
+WHEN (NEW.status = 'REGISTERED')
+EXECUTE FUNCTION fn_bao_check_student_active_reg();
+
+DO $$
+BEGIN
+    UPDATE students SET academic_status = 'DISMISSED' WHERE student_id = '202417102';
+    BEGIN
+        INSERT INTO registrations (student_id, section_id, status) VALUES ('202417102', 106, 'REGISTERED');
+    EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Trigger fired as expected: %', SQLERRM;
+    END;
+    UPDATE students SET academic_status = 'ACTIVE' WHERE student_id = '202417102';
+END $$;
+\end{lstlisting}
+\screenshotbox{bao/cau_17.png}{Query 17}
+
+\queryhead{Query 18}{Advanced - Transaction [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Execute a transaction updating a draft score and rolling it back, and demonstrate aborting when an entered score exceeds 10.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+BEGIN;
+UPDATE grades SET final_score = 9.0 WHERE registration_id = 13;
+SELECT registration_id, midterm_score, final_score, total_score FROM grades WHERE registration_id = 13;
+ROLLBACK;
+
+DO $$
+DECLARE
+    v_score NUMERIC := 11.5;
+BEGIN
+    IF v_score < 0 OR v_score > 10 THEN
+        RAISE EXCEPTION 'Transaction aborted: score (%) out of valid range [0, 10]', v_score;
+    END IF;
+    UPDATE grades SET final_score = v_score WHERE registration_id = 13;
+EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'Rolled back cleanly: %', SQLERRM;
+END $$;
+
+SELECT registration_id, midterm_score, final_score, total_score FROM grades WHERE registration_id = 13;
+\end{lstlisting}
+\screenshotbox{bao/cau_18.png}{Query 18}
+
+\queryhead{Query 19}{Advanced - Role/Permission [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Create a grader role, grant SELECT on transcript view and grades, grant column-level UPDATE on grade components, temporarily grant then revoke DELETE, and verify privileges.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'role_bao_grader') THEN
+        CREATE ROLE role_bao_grader;
+    END IF;
+END $$;
+
+GRANT SELECT ON vw_student_transcript, grades TO role_bao_grader;
+GRANT UPDATE (midterm_score, final_score, status) ON grades TO role_bao_grader;
+GRANT DELETE ON grades TO role_bao_grader;
+REVOKE DELETE ON grades FROM role_bao_grader;
+
+SELECT grantee, table_name, privilege_type
+FROM   information_schema.role_table_grants
+WHERE  grantee = 'role_bao_grader'
+ORDER  BY table_name, privilege_type;
+
+SELECT grantee, table_name, column_name, privilege_type
+FROM   information_schema.column_privileges
+WHERE  grantee = 'role_bao_grader' AND table_name = 'grades'
+ORDER  BY column_name, privilege_type;
+\end{lstlisting}
+\screenshotbox{bao/cau_19.png}{Query 19}
+
+\queryhead{Query 20}{Advanced - Backup/Restore [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Back up the \texttt{faculties} lookup table (no foreign keys) to a file, restore it into a test database, and verify row counts.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+-- Terminal commands (PowerShell / cmd):
+--   pg_dump -U postgres -d academic_mgmt -t faculties -f faculties_backup.sql
+--   psql -U postgres -d kiemtra -f faculties_backup.sql
+--   psql -U postgres -d kiemtra -c "SELECT COUNT(*) AS faculties_restored FROM faculties;"
+SELECT COUNT(*) AS faculties_source_count FROM faculties;
+\end{lstlisting}
+\screenshotbox{bao/cau_20.png}{Query 20}
+
+\newpage
+\subsection*{5.3. Pham Le Cong --- Student ID: 202417102 (Semesters, Tuition, Payments, Accounts \& Audit)}
+\addcontentsline{toc}{subsection}{5.3. Pham Le Cong --- Student ID: 202417102 (Semesters, Tuition, Payments, Accounts \& Audit)}
+
+\queryhead{Query 1}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: List all unpaid or partial tuition invoices in semester 20251 with student full name and remaining debt, sorted by debt descending.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT t.tuition_id, t.student_id, u.full_name, t.total_credits,
+       t.total_amount, t.paid_amount, (t.total_amount - t.paid_amount) AS con_no, t.status
+FROM   tuitions t
+JOIN   students s      ON s.student_id = t.student_id
+JOIN   user_accounts u ON u.user_id    = s.user_id
+WHERE  t.semester_id = '20251'
+  AND  t.status IN ('UNPAID', 'PARTIAL')
+ORDER  BY con_no DESC, t.student_id;
+\end{lstlisting}
+\screenshotbox{cong/cau_01.png}{Query 1}
+
+\queryhead{Query 2}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Summarize total tuition due, total paid, and total remaining debt per semester.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT t.semester_id,
+       COUNT(*) AS so_hoa_don,
+       SUM(t.total_amount) AS tong_phai_thu,
+       SUM(t.paid_amount)  AS tong_da_thu,
+       SUM(t.total_amount - t.paid_amount) AS tong_con_no
+FROM   tuitions t
+GROUP  BY t.semester_id
+ORDER  BY t.semester_id DESC;
+\end{lstlisting}
+\screenshotbox{cong/cau_02.png}{Query 2}
+
+\queryhead{Query 3}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Summarize transaction count, total amount, and average payment amount by payment method.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT p.payment_method, COUNT(*) AS so_giao_dich, SUM(p.amount) AS tong_tien, ROUND(AVG(p.amount), 0) AS tb_giao_dich
+FROM   payments p
+GROUP  BY p.payment_method
+ORDER  BY tong_tien DESC;
+\end{lstlisting}
+\screenshotbox{cong/cau_03.png}{Query 3}
+
+\queryhead{Query 4}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: List all semesters in the system along with tuition per credit and semester duration in days.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT semester_id, semester_name, start_date, end_date,
+       (end_date - start_date) AS so_ngay,
+       tuition_per_credit, is_current
+FROM   semesters
+ORDER  BY semester_id DESC;
+\end{lstlisting}
+\screenshotbox{cong/cau_04.png}{Query 4}
+
+\queryhead{Query 5}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Count the number of active user accounts grouped by role.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT r.role_name, COUNT(u.user_id) AS so_tai_khoan
+FROM   roles r
+LEFT JOIN user_accounts u ON u.role_id = r.role_id AND u.is_active = TRUE
+GROUP  BY r.role_name
+ORDER  BY so_tai_khoan DESC, r.role_name;
+\end{lstlisting}
+\screenshotbox{cong/cau_05.png}{Query 5}
+
+\queryhead{Query 6}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Count audit log records by table name and action type, keeping only groups with 10 or more records.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT table_name, action, COUNT(*) AS so_ban_ghi
+FROM   audit_logs
+GROUP  BY table_name, action
+HAVING COUNT(*) >= 10
+ORDER  BY so_ban_ghi DESC;
+\end{lstlisting}
+\screenshotbox{cong/cau_06.png}{Query 6}
+
+\queryhead{Query 7}{Basic (SELECT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Display the 20 largest tuition payment transactions along with student name, semester, and recording staff member.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT p.payment_id, t.semester_id, t.student_id, u_sv.full_name AS sinh_vien,
+       p.amount, p.payment_method, p.paid_at, u_staff.full_name AS nguoi_thu
+FROM   payments p
+JOIN   tuitions t            ON t.tuition_id = p.tuition_id
+JOIN   students s            ON s.student_id = t.student_id
+JOIN   user_accounts u_sv    ON u_sv.user_id = s.user_id
+LEFT JOIN user_accounts u_staff ON u_staff.user_id = p.recorded_by
+ORDER  BY p.amount DESC, p.payment_id DESC
+LIMIT  20;
+\end{lstlisting}
+\screenshotbox{cong/cau_07.png}{Query 7}
+
+\queryhead{Query 8}{Basic (INSERT)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Insert a test account for a new finance staff member into \texttt{user\_accounts}.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+INSERT INTO user_accounts (username, password_hash, full_name, email, role_id, is_active)
+VALUES ('staff_temp', encode(sha256('123456'::bytea), 'hex'), 'Nguyen Van Tam', 'tam.nv@hust.edu.vn', 5, TRUE);
+\end{lstlisting}
+\screenshotbox{cong/cau_08.png}{Query 8}
+
+\queryhead{Query 9}{Basic (UPDATE)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Temporarily deactivate the newly created test account by setting \texttt{is\_active = FALSE}.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+UPDATE user_accounts
+SET    is_active = FALSE
+WHERE  username = 'staff_temp';
+\end{lstlisting}
+\screenshotbox{cong/cau_09.png}{Query 9}
+
+\queryhead{Query 10}{Basic (DELETE)}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Delete the test account to preserve the baseline dataset.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+DELETE FROM user_accounts
+WHERE  username = 'staff_temp';
+\end{lstlisting}
+\screenshotbox{cong/cau_10.png}{Query 10}
+
+\queryhead{Query 11}{Advanced - Subquery [Group A]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Find tuition invoices in semester 20241 whose total amount due exceeds the average invoice amount for that semester.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+SELECT t.tuition_id, t.student_id, t.semester_id, t.total_credits, t.total_amount, t.status
+FROM   tuitions t
+WHERE  t.semester_id = '20241'
+  AND  t.total_amount > (
+      SELECT AVG(total_amount)
+      FROM   tuitions
+      WHERE  semester_id = '20241'
+  )
+ORDER  BY t.total_amount DESC, t.student_id
+LIMIT  20;
+\end{lstlisting}
+\screenshotbox{cong/cau_11.png}{Query 11}
+
+\queryhead{Query 12}{Advanced - CTE (WITH) [Group A]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Aggregate cumulative tuition debt across all semesters per student and list students with remaining balance.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+WITH debt_by_student AS (
+    SELECT t.student_id,
+           SUM(t.total_amount) AS tong_phai_dong,
+           SUM(t.paid_amount)  AS tong_da_dong,
+           SUM(t.total_amount - t.paid_amount) AS tong_no
+    FROM   tuitions t
+    GROUP  BY t.student_id
+)
+SELECT d.student_id, u.full_name, d.tong_phai_dong, d.tong_da_dong, d.tong_no
+FROM   debt_by_student d
+JOIN   students s      ON s.student_id = d.student_id
+JOIN   user_accounts u ON u.user_id    = s.user_id
+WHERE  d.tong_no > 0
+ORDER  BY d.tong_no DESC, d.student_id
+LIMIT  20;
+\end{lstlisting}
+\screenshotbox{cong/cau_12.png}{Query 12}
+
+\queryhead{Query 13}{Advanced - View [Group A]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Create a view summarizing total tuition collected and remaining debt by program and semester, then query it.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE OR REPLACE VIEW vw_cong_finance_by_program AS
+SELECT t.semester_id,
+       p.program_code,
+       p.program_name,
+       COUNT(*) AS so_sinh_vien,
+       SUM(t.total_amount) AS tong_phai_thu,
+       SUM(t.paid_amount)  AS tong_da_thu,
+       SUM(t.total_amount - t.paid_amount) AS tong_con_no
+FROM   tuitions t
+JOIN   students s ON s.student_id = t.student_id
+JOIN   programs p ON p.program_id = s.program_id
+GROUP  BY t.semester_id, p.program_code, p.program_name;
+
+SELECT * FROM vw_cong_finance_by_program WHERE semester_id = '20241' ORDER BY program_code;
+\end{lstlisting}
+\screenshotbox{cong/cau_13.png}{Query 13}
+
+\queryhead{Query 14}{Advanced - Index [Group A]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Create a partial index to speed up lookups of unpaid/partial tuition invoices by semester and student, verify it, and inspect the execution plan.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE INDEX IF NOT EXISTS idx_cong_tuitions_unpaid
+    ON tuitions (semester_id, student_id)
+    WHERE status IN ('UNPAID', 'PARTIAL');
+
+SELECT indexname, indexdef
+FROM   pg_indexes
+WHERE  tablename = 'tuitions' AND indexname = 'idx_cong_tuitions_unpaid';
+
+EXPLAIN ANALYZE
+SELECT tuition_id, student_id, total_amount, paid_amount
+FROM   tuitions
+WHERE  status IN ('UNPAID', 'PARTIAL') AND semester_id = '20261';
+\end{lstlisting}
+\screenshotbox{cong/cau_14.png}{Query 14}
+
+\queryhead{Query 15}{Advanced - Function [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Write a function accepting a student ID and returning total unpaid tuition debt across all semesters, then test it.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE OR REPLACE FUNCTION fn_cong_student_total_debt(p_student_id VARCHAR)
+RETURNS BIGINT AS $$
+DECLARE
+    v_debt BIGINT;
+BEGIN
+    SELECT COALESCE(SUM(total_amount - paid_amount), 0)::BIGINT INTO v_debt
+    FROM   tuitions
+    WHERE  student_id = p_student_id;
+    RETURN v_debt;
+END;
+$$ LANGUAGE plpgsql;
+
+SELECT student_id, fn_cong_student_total_debt(student_id) AS tong_no_vnd
+FROM   students
+WHERE  student_id IN ('202417193', '202410001')
+ORDER  BY student_id;
+\end{lstlisting}
+\screenshotbox{cong/cau_15.png}{Query 15}
+
+\queryhead{Query 16}{Advanced - Procedure [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Write a procedure to extend a semester's registration end date by a specified number of days, test it, and restore the original value.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE OR REPLACE PROCEDURE sp_cong_extend_reg_window(
+    p_semester_id VARCHAR,
+    p_extra_days  INT
+)
+LANGUAGE plpgsql AS $$
+BEGIN
+    UPDATE semesters
+    SET    reg_end = reg_end + (p_extra_days || ' days')::INTERVAL
+    WHERE  semester_id = p_semester_id;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Semester % not found', p_semester_id;
+    END IF;
+END;
+$$;
+
+CALL sp_cong_extend_reg_window('20261', 7);
+SELECT semester_id, reg_start, reg_end FROM semesters WHERE semester_id = '20261';
+CALL sp_cong_extend_reg_window('20261', -7);
+\end{lstlisting}
+\screenshotbox{cong/cau_16.png}{Query 16}
+
+\queryhead{Query 17}{Advanced - Trigger [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Create a trigger preventing payment records from exceeding remaining tuition debt and demonstrate it firing.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+CREATE OR REPLACE FUNCTION fn_cong_check_payment_not_overpay()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_total BIGINT;
+    v_paid  BIGINT;
+BEGIN
+    SELECT total_amount, paid_amount
+    INTO   v_total, v_paid
+    FROM   tuitions
+    WHERE  tuition_id = NEW.tuition_id;
+
+    IF v_total IS NOT NULL AND (v_paid + NEW.amount) > v_total THEN
+        RAISE EXCEPTION 'Payment (%) exceeds remaining debt (%) for tuition_id=%',
+            NEW.amount, (v_total - v_paid), NEW.tuition_id;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_cong_check_payment_limit ON payments;
+CREATE TRIGGER trg_cong_check_payment_limit
+BEFORE INSERT ON payments
+FOR EACH ROW EXECUTE FUNCTION fn_cong_check_payment_not_overpay();
+
+DO $$
+DECLARE
+    v_tid INT;
+BEGIN
+    SELECT tuition_id INTO v_tid
+    FROM   tuitions
+    WHERE  student_id = '202410001' AND semester_id = '20251';
+
+    INSERT INTO payments (tuition_id, amount, payment_method, recorded_by, note)
+    VALUES (v_tid, 99999999, 'CASH', 4, 'Test overpay');
+EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'Trigger fired as expected: %', SQLERRM;
+END $$;
+\end{lstlisting}
+\screenshotbox{cong/cau_17.png}{Query 17}
+
+\queryhead{Query 18}{Advanced - Transaction [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Execute a transaction inserting a test payment and rolling it back, and demonstrate aborting when the payment exceeds remaining debt.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+BEGIN;
+INSERT INTO payments (tuition_id, amount, payment_method, recorded_by, note)
+SELECT tuition_id, 500000, 'CASH', 4, 'Test rollback'
+FROM   tuitions
+WHERE  student_id = '202410001' AND semester_id = '20251';
+SELECT payment_id, amount, note FROM payments WHERE note = 'Test rollback';
+ROLLBACK;
+
+DO $$
+DECLARE
+    v_tid  INT;
+    v_debt BIGINT;
+    v_amt  BIGINT := 50000000;
+BEGIN
+    SELECT tuition_id, (total_amount - paid_amount)
+    INTO   v_tid, v_debt
+    FROM   tuitions
+    WHERE  student_id = '202410001' AND semester_id = '20251';
+
+    IF v_amt > v_debt THEN
+        RAISE EXCEPTION 'Transaction aborted: payment (%) exceeds remaining debt (%)', v_amt, v_debt;
+    END IF;
+
+    INSERT INTO payments (tuition_id, amount, payment_method, recorded_by, note)
+    VALUES (v_tid, v_amt, 'CASH', 4, 'Demo tx');
+EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'Rolled back cleanly: %', SQLERRM;
+END $$;
+
+SELECT student_id, semester_id, total_amount, paid_amount, status
+FROM   tuitions
+WHERE  student_id = '202410001' AND semester_id = '20251';
+\end{lstlisting}
+\screenshotbox{cong/cau_18.png}{Query 18}
+
+\queryhead{Query 19}{Advanced - Role/Permission [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Create a cashier role, grant SELECT on tuitions/semesters, grant SELECT/INSERT on payments, temporarily grant then revoke SELECT on audit logs, and verify privileges.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'role_cong_cashier') THEN
+        CREATE ROLE role_cong_cashier;
+    END IF;
+END $$;
+
+GRANT SELECT ON tuitions, semesters, audit_logs TO role_cong_cashier;
+GRANT SELECT, INSERT ON payments TO role_cong_cashier;
+REVOKE SELECT ON audit_logs FROM role_cong_cashier;
+
+SELECT grantee, table_name, privilege_type
+FROM   information_schema.role_table_grants
+WHERE  grantee = 'role_cong_cashier'
+ORDER  BY table_name, privilege_type;
+\end{lstlisting}
+\screenshotbox{cong/cau_19.png}{Query 19}
+
+\queryhead{Query 20}{Advanced - Backup/Restore [Group B]}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Requirement}: Back up the \texttt{semesters} lookup table (no foreign keys) to a file, restore it into a test database, and verify row counts.
+\end{itemize}
+\begin{lstlisting}[style=pgsql]
+-- Terminal commands (PowerShell / cmd):
+--   pg_dump -U postgres -d academic_mgmt -t semesters -f semesters_backup.sql
+--   psql -U postgres -d kiemtra -f semesters_backup.sql
+--   psql -U postgres -d kiemtra -c "SELECT COUNT(*) AS semesters_restored FROM semesters;"
+SELECT COUNT(*) AS semesters_source_count FROM semesters;
+\end{lstlisting}
+\screenshotbox{cong/cau_20.png}{Query 20}
+
+\vspace{4pt}
+
+\section*{APPENDIX: SCREENSHOT \& VERIFICATION VIDEO TEMPLATE (PENDING)}
+\addcontentsline{toc}{section}{APPENDIX: SCREENSHOT \& VERIFICATION VIDEO TEMPLATE (PENDING)}
+
+All design, SQL, Java JDBC application, presentation slides, and report content are complete for group review. Remaining runtime evidence items are tracked in the template below (see also \texttt{docs/screenshots/README.md}):
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.32\textwidth-2\tabcolsep\relax} >{\raggedright\arraybackslash}p{\dimexpr0.56\textwidth-2\tabcolsep\relax} >{\centering\arraybackslash}p{\dimexpr0.12\textwidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Item} & \textbf{Path / Template Location} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Item} & \textbf{Path / Template Location} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+20 query screenshots --- Bui Duc Son (\texttt{202417193}) & \texttt{docs/screenshots/son/cau\_01.png} .. \texttt{cau\_20.png} (Section 5.1) & Pending \\
+20 query screenshots --- Pham Duc Gia Bao (\texttt{202417101}) & \texttt{docs/screenshots/bao/cau\_01.png} .. \texttt{cau\_20.png} (Section 5.2) & Pending \\
+20 query screenshots --- Pham Le Cong (\texttt{202417102}) & \texttt{docs/screenshots/cong/cau\_01.png} .. \texttt{cau\_20.png} (Section 5.3) & Pending \\
+Individual 20-query videos (3 members) & Submitted outside Git (\texttt{*.mp4} added to \texttt{.gitignore}): \texttt{202417193.mp4}, \texttt{202417101.mp4}, \texttt{202417102.mp4} & Pending \\
+Group Java JDBC Terminal demo video & Submitted outside Git (\texttt{*.mp4} added to \texttt{.gitignore}): \texttt{group\_java\_demo.mp4} & Pending \\
+Final PDF export \& Project Summary page count & Export report (\texttt{10--20} pages) and fill in \texttt{[...]} in \texttt{docs/Phieu\_Tong\_Hop\_Project.md} & Pending \\
+\end{longtable}
+\endgroup
+
+\end{document}
