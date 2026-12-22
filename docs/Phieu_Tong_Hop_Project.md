@@ -29,4 +29,4 @@
 | **Phạm Đức Gia Bảo** (`202417101`) | **10** | **7** (Câu 1–7) | ☑ Câu 11 | ☑ Câu 12 | ☑ Câu 13 | ☑ Câu 14 | ☑ Câu 15 | ☑ Câu 16 | ☑ Câu 17 | ☑ Câu 18 | ☑ Câu 19 | ☑ Câu 20 (`faculties`) | Trang 7–11 |
 | **Phạm Lê Công** (`202417102`) | **10** | **7** (Câu 1–7) | ☑ Câu 11 | ☑ Câu 12 | ☑ Câu 13 | ☑ Câu 14 | ☑ Câu 15 | ☑ Câu 16 | ☑ Câu 17 | ☑ Câu 18 | ☑ Câu 19 | ☑ Câu 20 (`semesters`) | Trang 11–15 |
 
-> **Ghi chú đối chiếu**: Số trang trên khớp với bản `docs/Bao_Cao_Bai_Tap_Lon.pdf` hiện tại (**15 trang**, chưa chèn ảnh chụp). Sau khi chèn 60 ảnh chụp kết quả và xuất lại PDF cuối trước hạn **23h59 ngày 19/12**, cập nhật lại số trang nếu có thay đổi.
+> **Ghi chú đối chiếu**: Số trang trên khớp với bản `docs/Bao_Cao_Bai_Tap_Lon.pdf` hiện tại (**15 trang**, chưa chèn ảnh chụp). Sau khi chèn 60 ảnh chụp kết quả và xuất lại PDF cuối trước hạn **23h59 ngày 25/12**, cập nhật lại số trang nếu có thay đổi.

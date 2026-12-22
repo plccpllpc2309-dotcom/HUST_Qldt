@@ -8,6 +8,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[english]{babel}
+\usepackage{graphicx}
 
 \usepackage{booktabs}
 \usepackage{longtable}
@@ -69,19 +70,49 @@
   \vspace{2pt}%
 }
 
-% --- Plain ERD Placeholder ---
+% --- ERD Diagram Auto-Loader / Placeholder ---
 \newcommand{\erddiagram}{%
   \begin{center}
-    \fbox{\parbox{0.94\textwidth}{\centering\vspace{16pt}\small\textit{[Upload \texttt{sql/ERD.png} to the project to display the 18-table 3NF ERD diagram]}\vspace{16pt}}}
-    \par\vspace{4pt}{\footnotesize\textit{Figure 1: 18-table 3NF ERD diagram (DBeaver)}}
+  \IfFileExists{ERD.png}{%
+    \includegraphics[width=0.98\textwidth,height=13.5cm,keepaspectratio]{ERD.png}%
+  }{%
+    \IfFileExists{sql/ERD.png}{%
+      \includegraphics[width=0.98\textwidth,height=13.5cm,keepaspectratio]{sql/ERD.png}%
+    }{%
+      \IfFileExists{../sql/ERD.png}{%
+        \includegraphics[width=0.98\textwidth,height=13.5cm,keepaspectratio]{../sql/ERD.png}%
+      }{%
+        \fbox{\parbox{0.94\textwidth}{\centering\vspace{16pt}\small\textit{[Upload \texttt{sql/ERD.png} to the project to display the 18-table 3NF ERD diagram]}\vspace{16pt}}}%
+      }%
+    }%
+  }%
+  \par\vspace{4pt}{\footnotesize\textit{Figure 1: 18-table 3NF ERD diagram (DBeaver)}}
   \end{center}
 }
 
-% --- Plain Screenshot Placeholder ---
+% --- Screenshot Auto-Loader / Placeholder ---
 \newcommand{\screenshotbox}[2]{%
-  \begin{center}
-    \fbox{\parbox{0.94\textwidth}{\centering\vspace{5pt}\scriptsize\textit{[Insert result screenshot for #2 here --- \detokenize{screenshots/#1}]}\vspace{5pt}}}
-  \end{center}
+  \IfFileExists{PhotoAndVideo/#1}{%
+    \begin{center}
+      \includegraphics[width=0.92\linewidth,height=7.5cm,keepaspectratio]{PhotoAndVideo/#1}%
+    \end{center}
+  }{%
+    \IfFileExists{docs/PhotoAndVideo/#1}{%
+      \begin{center}
+        \includegraphics[width=0.92\linewidth,height=7.5cm,keepaspectratio]{docs/PhotoAndVideo/#1}%
+      \end{center}
+    }{%
+      \IfFileExists{#1}{%
+        \begin{center}
+          \includegraphics[width=0.92\linewidth,height=7.5cm,keepaspectratio]{#1}%
+        \end{center}
+      }{%
+        \begin{center}
+          \fbox{\parbox{0.94\textwidth}{\centering\vspace{5pt}\scriptsize\textit{[Insert result screenshot for #2 here --- \detokenize{PhotoAndVideo/#1}]}\vspace{5pt}}}%
+        \end{center}
+      }%
+    }%
+  }%
 }
 
 \begin{document}
@@ -294,7 +325,7 @@ JOIN   faculties f ON f.faculty_id = c.faculty_id
 WHERE  c.credits >= 3
 ORDER  BY c.credits DESC, c.course_id ASC;
 \end{lstlisting}
-\screenshotbox{son/cau_01.png}{Query 1}
+\screenshotbox{BuiDucSon/Photo/1.png}{Query 1}
 
 \queryhead{Query 2}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -308,7 +339,7 @@ JOIN   courses c  ON c.course_id  = cu.course_id
 WHERE  p.program_code = 'IT-E7'
 ORDER  BY cu.recommended_term, c.course_id;
 \end{lstlisting}
-\screenshotbox{son/cau_02.png}{Query 2}
+\screenshotbox{BuiDucSon/Photo/2.png}{Query 2}
 
 \queryhead{Query 3}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -321,7 +352,7 @@ JOIN   courses c1 ON c1.course_id = cp.course_id
 JOIN   courses c2 ON c2.course_id = cp.prereq_course_id
 ORDER  BY cp.course_id, cp.prereq_course_id;
 \end{lstlisting}
-\screenshotbox{son/cau_03.png}{Query 3}
+\screenshotbox{BuiDucSon/Photo/3.png}{Query 3}
 
 \queryhead{Query 4}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -333,7 +364,7 @@ FROM   rooms
 GROUP  BY building
 ORDER  BY tong_suc_chua DESC;
 \end{lstlisting}
-\screenshotbox{son/cau_04.png}{Query 4}
+\screenshotbox{BuiDucSon/Photo/4.png}{Query 4}
 
 \queryhead{Query 5}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -345,7 +376,7 @@ FROM   class_sections cs
 GROUP  BY cs.semester_id, cs.status
 ORDER  BY cs.semester_id DESC, cs.status;
 \end{lstlisting}
-\screenshotbox{son/cau_05.png}{Query 5}
+\screenshotbox{BuiDucSon/Photo/5.png}{Query 5}
 
 \queryhead{Query 6}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -359,7 +390,7 @@ GROUP  BY r.room_id, r.building, r.capacity
 HAVING COUNT(cs.section_id) >= 3
 ORDER  BY so_lop_su_dung DESC, r.room_id;
 \end{lstlisting}
-\screenshotbox{son/cau_06.png}{Query 6}
+\screenshotbox{BuiDucSon/Photo/6.png}{Query 6}
 
 \queryhead{Query 7}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -377,7 +408,7 @@ WHERE  cs.semester_id = '20261'
   AND  cs.status = 'OPEN'
 ORDER  BY sc.day_of_week, sc.start_period, cs.section_id;
 \end{lstlisting}
-\screenshotbox{son/cau_07.png}{Query 7}
+\screenshotbox{BuiDucSon/Photo/7.png}{Query 7}
 
 \queryhead{Query 8}{Basic (INSERT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -387,7 +418,7 @@ ORDER  BY sc.day_of_week, sc.start_period, cs.section_id;
 INSERT INTO courses (course_id, course_name, faculty_id, credits, midterm_weight, final_weight)
 VALUES ('IT9991', 'Cloud Foundations', 1, 3, 0.40, 0.60);
 \end{lstlisting}
-\screenshotbox{son/cau_08.png}{Query 8}
+\screenshotbox{BuiDucSon/Photo/8.png}{Query 8}
 
 \queryhead{Query 9}{Basic (UPDATE)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -398,7 +429,7 @@ UPDATE courses
 SET    credits = 4, midterm_weight = 0.30, final_weight = 0.70
 WHERE  course_id = 'IT9991';
 \end{lstlisting}
-\screenshotbox{son/cau_09.png}{Query 9}
+\screenshotbox{BuiDucSon/Photo/9.png}{Query 9}
 
 \queryhead{Query 10}{Basic (DELETE)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -408,7 +439,7 @@ WHERE  course_id = 'IT9991';
 DELETE FROM courses
 WHERE  course_id = 'IT9991';
 \end{lstlisting}
-\screenshotbox{son/cau_10.png}{Query 10}
+\screenshotbox{BuiDucSon/Photo/10.png}{Query 10}
 
 \queryhead{Query 11}{Advanced - Subquery [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -420,7 +451,7 @@ FROM   rooms
 WHERE  capacity > (SELECT AVG(capacity) FROM rooms)
 ORDER  BY capacity DESC, room_id;
 \end{lstlisting}
-\screenshotbox{son/cau_11.png}{Query 11}
+\screenshotbox{BuiDucSon/Photo/11.png}{Query 11}
 
 \queryhead{Query 12}{Advanced - CTE (WITH) [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -442,7 +473,7 @@ FROM   section_fill
 WHERE  enrolled < max_capacity
 ORDER  BY ty_le_lap_day DESC, section_id;
 \end{lstlisting}
-\screenshotbox{son/cau_12.png}{Query 12}
+\screenshotbox{BuiDucSon/Photo/12.png}{Query 12}
 
 \queryhead{Query 13}{Advanced - View [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -461,7 +492,7 @@ GROUP  BY p.program_code, p.program_name;
 
 SELECT * FROM vw_son_curriculum_summary ORDER BY program_code;
 \end{lstlisting}
-\screenshotbox{son/cau_13.png}{Query 13}
+\screenshotbox{BuiDucSon/Photo/13.png}{Query 13}
 
 \queryhead{Query 14}{Advanced - Index [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -480,7 +511,9 @@ SELECT section_id, day_of_week, start_period, end_period
 FROM   schedules
 WHERE  day_of_week = 1 AND start_period BETWEEN 1 AND 3;
 \end{lstlisting}
-\screenshotbox{son/cau_14.png}{Query 14}
+\screenshotbox{BuiDucSon/Photo/14-1.png}{Query 14 (Image 1/3)}
+\screenshotbox{BuiDucSon/Photo/14-2.png}{Query 14 (Image 2/3)}
+\screenshotbox{BuiDucSon/Photo/14-3.png}{Query 14 (Image 3/3)}
 
 \queryhead{Query 15}{Advanced - Function [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -506,7 +539,7 @@ $$ LANGUAGE plpgsql;
 
 SELECT fn_son_count_open_sections_by_course('IT3292', '20261') AS so_lop_it3292_mo;
 \end{lstlisting}
-\screenshotbox{son/cau_15.png}{Query 15}
+\screenshotbox{BuiDucSon/Photo/15.png}{Query 15}
 
 \queryhead{Query 16}{Advanced - Procedure [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -535,7 +568,8 @@ CALL sp_son_update_section_capacity(102, 45);
 SELECT section_id, section_code, max_capacity FROM class_sections WHERE section_id = 102;
 CALL sp_son_update_section_capacity(102, 40);
 \end{lstlisting}
-\screenshotbox{son/cau_16.png}{Query 16}
+\screenshotbox{BuiDucSon/Photo/16.png}{Query 16 (Image 1/2)}
+\screenshotbox{BuiDucSon/Photo/16-2.png}{Query 16 (Image 2/2)}
 
 \queryhead{Query 17}{Advanced - Trigger [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -569,7 +603,7 @@ EXCEPTION WHEN OTHERS THEN
     RAISE NOTICE 'Trigger fired as expected: %', SQLERRM;
 END $$;
 \end{lstlisting}
-\screenshotbox{son/cau_17.png}{Query 17}
+\screenshotbox{BuiDucSon/Photo/17.png}{Query 17}
 
 \queryhead{Query 18}{Advanced - Transaction [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -595,7 +629,9 @@ END $$;
 
 SELECT room_id FROM rooms WHERE room_id = 'C7-999';
 \end{lstlisting}
-\screenshotbox{son/cau_18.png}{Query 18}
+\screenshotbox{BuiDucSon/Photo/18-1.png}{Query 18 (Image 1/3)}
+\screenshotbox{BuiDucSon/Photo/18-2.png}{Query 18 (Image 2/3)}
+\screenshotbox{BuiDucSon/Photo/18-3.png}{Query 18 (Image 3/3)}
 
 \queryhead{Query 19}{Advanced - Role/Permission [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -618,7 +654,7 @@ FROM   information_schema.role_table_grants
 WHERE  grantee = 'role_son_scheduler'
 ORDER  BY table_name, privilege_type;
 \end{lstlisting}
-\screenshotbox{son/cau_19.png}{Query 19}
+\screenshotbox{BuiDucSon/Photo/19-1.png}{Query 19}
 
 \queryhead{Query 20}{Advanced - Backup/Restore [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -631,7 +667,8 @@ ORDER  BY table_name, privilege_type;
 --   psql -U postgres -d kiemtra -c "SELECT COUNT(*) AS rooms_restored FROM rooms;"
 SELECT COUNT(*) AS rooms_source_count FROM rooms;
 \end{lstlisting}
-\screenshotbox{son/cau_20.png}{Query 20}
+\screenshotbox{BuiDucSon/Photo/20-1.png}{Query 20 (Image 1/2)}
+\screenshotbox{BuiDucSon/Photo/20-2.png}{Query 20 (Image 2/2)}
 
 \newpage
 \subsection*{5.2. Pham Duc Gia Bao --- Student ID: 202417101 (Students, Lecturers, Registrations \& Grades)}
@@ -650,7 +687,7 @@ WHERE  s.cohort = 'K69'
   AND  p.program_code = 'IT-E7'
 ORDER  BY s.student_id;
 \end{lstlisting}
-\screenshotbox{bao/cau_01.png}{Query 1}
+\screenshotbox{PhamDucGiaBao/Photo/query_01.png}{Query 1}
 
 \queryhead{Query 2}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -663,7 +700,7 @@ JOIN   programs p ON p.program_id = s.program_id
 GROUP  BY p.program_code, p.program_name, s.cohort
 ORDER  BY p.program_code, s.cohort;
 \end{lstlisting}
-\screenshotbox{bao/cau_02.png}{Query 2}
+\screenshotbox{PhamDucGiaBao/Photo/query_02.png}{Query 2}
 
 \queryhead{Query 3}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -680,7 +717,7 @@ WHERE  cs.semester_id = '20261'
 ORDER  BY r.registration_id
 LIMIT  30;
 \end{lstlisting}
-\screenshotbox{bao/cau_03.png}{Query 3}
+\screenshotbox{PhamDucGiaBao/Photo/query_03.png}{Query 3}
 
 \queryhead{Query 4}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -700,7 +737,7 @@ WHERE  cs.semester_id = '20241'
 GROUP  BY cs.course_id, c.course_name
 ORDER  BY diem_tb DESC;
 \end{lstlisting}
-\screenshotbox{bao/cau_04.png}{Query 4}
+\screenshotbox{PhamDucGiaBao/Photo/query_04.png}{Query 4}
 
 \queryhead{Query 5}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -716,7 +753,7 @@ GROUP  BY l.lecturer_id, u.full_name, l.title, f.faculty_code
 HAVING COUNT(cs.section_id) >= 2
 ORDER  BY so_lop_day DESC, l.lecturer_id;
 \end{lstlisting}
-\screenshotbox{bao/cau_05.png}{Query 5}
+\screenshotbox{PhamDucGiaBao/Photo/query_05.png}{Query 5}
 
 \queryhead{Query 6}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -734,7 +771,7 @@ WHERE  cs.course_id = 'IT3292'
 ORDER  BY g.total_score DESC, g.final_score DESC
 LIMIT  10;
 \end{lstlisting}
-\screenshotbox{bao/cau_06.png}{Query 6}
+\screenshotbox{PhamDucGiaBao/Photo/query_06.png}{Query 6}
 
 \queryhead{Query 7}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -754,7 +791,7 @@ HAVING SUM(c.credits) >= 3
 ORDER  BY tong_tin_chi DESC, r.student_id
 LIMIT  30;
 \end{lstlisting}
-\screenshotbox{bao/cau_07.png}{Query 7}
+\screenshotbox{PhamDucGiaBao/Photo/query_07.png}{Query 7}
 
 \queryhead{Query 8}{Basic (INSERT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -764,7 +801,7 @@ LIMIT  30;
 INSERT INTO registrations (student_id, section_id, status)
 VALUES ('202417102', 106, 'REGISTERED');
 \end{lstlisting}
-\screenshotbox{bao/cau_08.png}{Query 8}
+\screenshotbox{PhamDucGiaBao/Photo/query_08.png}{Query 8}
 
 \queryhead{Query 9}{Basic (UPDATE)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -775,7 +812,7 @@ UPDATE registrations
 SET    status = 'DROPPED'
 WHERE  student_id = '202417102' AND section_id = 106 AND status = 'REGISTERED';
 \end{lstlisting}
-\screenshotbox{bao/cau_09.png}{Query 9}
+\screenshotbox{PhamDucGiaBao/Photo/query_09.png}{Query 9}
 
 \queryhead{Query 10}{Basic (DELETE)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -785,7 +822,7 @@ WHERE  student_id = '202417102' AND section_id = 106 AND status = 'REGISTERED';
 DELETE FROM registrations
 WHERE  student_id = '202417102' AND section_id = 106 AND status = 'DROPPED';
 \end{lstlisting}
-\screenshotbox{bao/cau_10.png}{Query 10}
+\screenshotbox{PhamDucGiaBao/Photo/query_10.png}{Query 10}
 
 \queryhead{Query 11}{Advanced - Subquery [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -806,7 +843,7 @@ WHERE  s.student_id NOT IN (
 ORDER  BY s.student_id
 LIMIT  30;
 \end{lstlisting}
-\screenshotbox{bao/cau_11.png}{Query 11}
+\screenshotbox{PhamDucGiaBao/Photo/query_11.png}{Query 11}
 
 \queryhead{Query 12}{Advanced - CTE (WITH) [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -835,7 +872,7 @@ WHERE  t.gpa >= 3.20
 ORDER  BY t.gpa DESC, t.student_id
 LIMIT  15;
 \end{lstlisting}
-\screenshotbox{bao/cau_12.png}{Query 12}
+\screenshotbox{PhamDucGiaBao/Photo/query_12.png}{Query 12}
 
 \queryhead{Query 13}{Advanced - View [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -858,7 +895,7 @@ GROUP  BY s.student_id, u.full_name, p.program_code;
 
 SELECT * FROM vw_bao_student_debt_credits WHERE tin_chi_no > 0 ORDER BY tin_chi_no DESC, student_id LIMIT 20;
 \end{lstlisting}
-\screenshotbox{bao/cau_13.png}{Query 13}
+\screenshotbox{PhamDucGiaBao/Photo/query_13.png}{Query 13}
 
 \queryhead{Query 14}{Advanced - Index [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -876,7 +913,7 @@ WHERE  tablename = 'grades' AND indexname = 'idx_bao_grades_locked_letter';
 EXPLAIN ANALYZE
 SELECT COUNT(*) FROM grades WHERE status = 'LOCKED' AND letter_grade = 'F';
 \end{lstlisting}
-\screenshotbox{bao/cau_14.png}{Query 14}
+\screenshotbox{PhamDucGiaBao/Photo/query_14.png}{Query 14}
 
 \queryhead{Query 15}{Advanced - Function [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -900,7 +937,7 @@ FROM   students s
 WHERE  s.student_id IN ('202417193', '202417101', '202417102', '202410002')
 ORDER  BY s.student_id;
 \end{lstlisting}
-\screenshotbox{bao/cau_15.png}{Query 15}
+\screenshotbox{PhamDucGiaBao/Photo/query_15.png}{Query 15}
 
 \queryhead{Query 16}{Advanced - Procedure [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -929,7 +966,7 @@ CALL sp_bao_update_student_credit_limit('202417102', 26);
 SELECT student_id, max_credits_allowed FROM students WHERE student_id = '202417102';
 CALL sp_bao_update_student_credit_limit('202417102', 24);
 \end{lstlisting}
-\screenshotbox{bao/cau_16.png}{Query 16}
+\screenshotbox{PhamDucGiaBao/Photo/query_16.png}{Query 16}
 
 \queryhead{Query 17}{Advanced - Trigger [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -970,7 +1007,7 @@ BEGIN
     UPDATE students SET academic_status = 'ACTIVE' WHERE student_id = '202417102';
 END $$;
 \end{lstlisting}
-\screenshotbox{bao/cau_17.png}{Query 17}
+\screenshotbox{PhamDucGiaBao/Photo/query_17.png}{Query 17}
 
 \queryhead{Query 18}{Advanced - Transaction [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -996,7 +1033,7 @@ END $$;
 
 SELECT registration_id, midterm_score, final_score, total_score FROM grades WHERE registration_id = 13;
 \end{lstlisting}
-\screenshotbox{bao/cau_18.png}{Query 18}
+\screenshotbox{PhamDucGiaBao/Photo/query_18.png}{Query 18}
 
 \queryhead{Query 19}{Advanced - Role/Permission [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1025,7 +1062,7 @@ FROM   information_schema.column_privileges
 WHERE  grantee = 'role_bao_grader' AND table_name = 'grades'
 ORDER  BY column_name, privilege_type;
 \end{lstlisting}
-\screenshotbox{bao/cau_19.png}{Query 19}
+\screenshotbox{PhamDucGiaBao/Photo/query_19.png}{Query 19}
 
 \queryhead{Query 20}{Advanced - Backup/Restore [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1038,7 +1075,7 @@ ORDER  BY column_name, privilege_type;
 --   psql -U postgres -d kiemtra -c "SELECT COUNT(*) AS faculties_restored FROM faculties;"
 SELECT COUNT(*) AS faculties_source_count FROM faculties;
 \end{lstlisting}
-\screenshotbox{bao/cau_20.png}{Query 20}
+\screenshotbox{PhamDucGiaBao/Photo/query_20.png}{Query 20}
 
 \newpage
 \subsection*{5.3. Pham Le Cong --- Student ID: 202417102 (Semesters, Tuition, Payments, Accounts \& Audit)}
@@ -1058,7 +1095,7 @@ WHERE  t.semester_id = '20251'
   AND  t.status IN ('UNPAID', 'PARTIAL')
 ORDER  BY con_no DESC, t.student_id;
 \end{lstlisting}
-\screenshotbox{cong/cau_01.png}{Query 1}
+\screenshotbox{PhamLeCong/query_1.png}{Query 1}
 
 \queryhead{Query 2}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1074,7 +1111,7 @@ FROM   tuitions t
 GROUP  BY t.semester_id
 ORDER  BY t.semester_id DESC;
 \end{lstlisting}
-\screenshotbox{cong/cau_02.png}{Query 2}
+\screenshotbox{PhamLeCong/query_2.png}{Query 2}
 
 \queryhead{Query 3}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1086,7 +1123,7 @@ FROM   payments p
 GROUP  BY p.payment_method
 ORDER  BY tong_tien DESC;
 \end{lstlisting}
-\screenshotbox{cong/cau_03.png}{Query 3}
+\screenshotbox{PhamLeCong/query_3.png}{Query 3}
 
 \queryhead{Query 4}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1099,7 +1136,7 @@ SELECT semester_id, semester_name, start_date, end_date,
 FROM   semesters
 ORDER  BY semester_id DESC;
 \end{lstlisting}
-\screenshotbox{cong/cau_04.png}{Query 4}
+\screenshotbox{PhamLeCong/query_4.png}{Query 4}
 
 \queryhead{Query 5}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1112,7 +1149,7 @@ LEFT JOIN user_accounts u ON u.role_id = r.role_id AND u.is_active = TRUE
 GROUP  BY r.role_name
 ORDER  BY so_tai_khoan DESC, r.role_name;
 \end{lstlisting}
-\screenshotbox{cong/cau_05.png}{Query 5}
+\screenshotbox{PhamLeCong/query_5.png}{Query 5}
 
 \queryhead{Query 6}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1125,7 +1162,7 @@ GROUP  BY table_name, action
 HAVING COUNT(*) >= 10
 ORDER  BY so_ban_ghi DESC;
 \end{lstlisting}
-\screenshotbox{cong/cau_06.png}{Query 6}
+\screenshotbox{PhamLeCong/query_6.png}{Query 6}
 
 \queryhead{Query 7}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1142,7 +1179,7 @@ LEFT JOIN user_accounts u_staff ON u_staff.user_id = p.recorded_by
 ORDER  BY p.amount DESC, p.payment_id DESC
 LIMIT  20;
 \end{lstlisting}
-\screenshotbox{cong/cau_07.png}{Query 7}
+\screenshotbox{PhamLeCong/query_7.png}{Query 7}
 
 \queryhead{Query 8}{Basic (INSERT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1152,7 +1189,7 @@ LIMIT  20;
 INSERT INTO user_accounts (username, password_hash, full_name, email, role_id, is_active)
 VALUES ('staff_temp', encode(sha256('123456'::bytea), 'hex'), 'Nguyen Van Tam', 'tam.nv@hust.edu.vn', 5, TRUE);
 \end{lstlisting}
-\screenshotbox{cong/cau_08.png}{Query 8}
+\screenshotbox{PhamLeCong/query_8.png}{Query 8}
 
 \queryhead{Query 9}{Basic (UPDATE)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1163,7 +1200,7 @@ UPDATE user_accounts
 SET    is_active = FALSE
 WHERE  username = 'staff_temp';
 \end{lstlisting}
-\screenshotbox{cong/cau_09.png}{Query 9}
+\screenshotbox{PhamLeCong/query_9.png}{Query 9}
 
 \queryhead{Query 10}{Basic (DELETE)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1173,7 +1210,7 @@ WHERE  username = 'staff_temp';
 DELETE FROM user_accounts
 WHERE  username = 'staff_temp';
 \end{lstlisting}
-\screenshotbox{cong/cau_10.png}{Query 10}
+\screenshotbox{PhamLeCong/query_10.png}{Query 10}
 
 \queryhead{Query 11}{Advanced - Subquery [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1191,7 +1228,7 @@ WHERE  t.semester_id = '20241'
 ORDER  BY t.total_amount DESC, t.student_id
 LIMIT  20;
 \end{lstlisting}
-\screenshotbox{cong/cau_11.png}{Query 11}
+\screenshotbox{PhamLeCong/query_11.png}{Query 11}
 
 \queryhead{Query 12}{Advanced - CTE (WITH) [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1214,7 +1251,7 @@ WHERE  d.tong_no > 0
 ORDER  BY d.tong_no DESC, d.student_id
 LIMIT  20;
 \end{lstlisting}
-\screenshotbox{cong/cau_12.png}{Query 12}
+\screenshotbox{PhamLeCong/query_12.png}{Query 12}
 
 \queryhead{Query 13}{Advanced - View [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1236,7 +1273,7 @@ GROUP  BY t.semester_id, p.program_code, p.program_name;
 
 SELECT * FROM vw_cong_finance_by_program WHERE semester_id = '20241' ORDER BY program_code;
 \end{lstlisting}
-\screenshotbox{cong/cau_13.png}{Query 13}
+\screenshotbox{PhamLeCong/query_13.png}{Query 13}
 
 \queryhead{Query 14}{Advanced - Index [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1256,7 +1293,7 @@ SELECT tuition_id, student_id, total_amount, paid_amount
 FROM   tuitions
 WHERE  status IN ('UNPAID', 'PARTIAL') AND semester_id = '20261';
 \end{lstlisting}
-\screenshotbox{cong/cau_14.png}{Query 14}
+\screenshotbox{PhamLeCong/query_14.png}{Query 14}
 
 \queryhead{Query 15}{Advanced - Function [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1280,7 +1317,7 @@ FROM   students
 WHERE  student_id IN ('202417193', '202410001')
 ORDER  BY student_id;
 \end{lstlisting}
-\screenshotbox{cong/cau_15.png}{Query 15}
+\screenshotbox{PhamLeCong/query_15.png}{Query 15}
 
 \queryhead{Query 16}{Advanced - Procedure [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1306,7 +1343,7 @@ CALL sp_cong_extend_reg_window('20261', 7);
 SELECT semester_id, reg_start, reg_end FROM semesters WHERE semester_id = '20261';
 CALL sp_cong_extend_reg_window('20261', -7);
 \end{lstlisting}
-\screenshotbox{cong/cau_16.png}{Query 16}
+\screenshotbox{PhamLeCong/query_16.png}{Query 16}
 
 \queryhead{Query 17}{Advanced - Trigger [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1351,7 +1388,7 @@ EXCEPTION WHEN OTHERS THEN
     RAISE NOTICE 'Trigger fired as expected: %', SQLERRM;
 END $$;
 \end{lstlisting}
-\screenshotbox{cong/cau_17.png}{Query 17}
+\screenshotbox{PhamLeCong/query_17.png}{Query 17}
 
 \queryhead{Query 18}{Advanced - Transaction [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1391,7 +1428,7 @@ SELECT student_id, semester_id, total_amount, paid_amount, status
 FROM   tuitions
 WHERE  student_id = '202410001' AND semester_id = '20251';
 \end{lstlisting}
-\screenshotbox{cong/cau_18.png}{Query 18}
+\screenshotbox{PhamLeCong/query_18.png}{Query 18}
 
 \queryhead{Query 19}{Advanced - Role/Permission [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1414,7 +1451,7 @@ FROM   information_schema.role_table_grants
 WHERE  grantee = 'role_cong_cashier'
 ORDER  BY table_name, privilege_type;
 \end{lstlisting}
-\screenshotbox{cong/cau_19.png}{Query 19}
+\screenshotbox{PhamLeCong/query_19.png}{Query 19}
 
 \queryhead{Query 20}{Advanced - Backup/Restore [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1427,14 +1464,15 @@ ORDER  BY table_name, privilege_type;
 --   psql -U postgres -d kiemtra -c "SELECT COUNT(*) AS semesters_restored FROM semesters;"
 SELECT COUNT(*) AS semesters_source_count FROM semesters;
 \end{lstlisting}
-\screenshotbox{cong/cau_20.png}{Query 20}
+\screenshotbox{PhamLeCong/query_20_1.png}{Query 20 (Image 1/2)}
+\screenshotbox{PhamLeCong/query_20_2.png}{Query 20 (Image 2/2)}
 
 \vspace{4pt}
 
 \section*{APPENDIX: SCREENSHOT \& VERIFICATION VIDEO TEMPLATE (PENDING)}
 \addcontentsline{toc}{section}{APPENDIX: SCREENSHOT \& VERIFICATION VIDEO TEMPLATE (PENDING)}
 
-All design, SQL, Java JDBC application, presentation slides, and report content are complete for group review. Remaining runtime evidence items are tracked in the template below (see also \texttt{docs/screenshots/README.md}):
+All design, SQL, Java JDBC application, presentation slides, report content, and 67 individual query screenshots are ready for group review. Remaining items are tracked in the template below (see also \texttt{docs/PhotoAndVideo/README.md}):
 
 \begingroup
 \footnotesize
@@ -1451,9 +1489,9 @@ All design, SQL, Java JDBC application, presentation slides, and report content 
 \endhead
 \bottomrule
 \endfoot
-20 query screenshots --- Bui Duc Son (\texttt{202417193}) & \texttt{docs/screenshots/son/cau\_01.png} .. \texttt{cau\_20.png} (Section 5.1) & Pending \\
-20 query screenshots --- Pham Duc Gia Bao (\texttt{202417101}) & \texttt{docs/screenshots/bao/cau\_01.png} .. \texttt{cau\_20.png} (Section 5.2) & Pending \\
-20 query screenshots --- Pham Le Cong (\texttt{202417102}) & \texttt{docs/screenshots/cong/cau\_01.png} .. \texttt{cau\_20.png} (Section 5.3) & Pending \\
+26 query screenshots --- Bui Duc Son (\texttt{202417193}) & \texttt{docs/PhotoAndVideo/BuiDucSon/Photo/1.png} .. \texttt{20-2.png} (Section 5.1) & Ready \\
+20 query screenshots --- Pham Duc Gia Bao (\texttt{202417101}) & \texttt{docs/PhotoAndVideo/PhamDucGiaBao/Photo/query\_01.png} .. \texttt{query\_20.png} (Section 5.2) & Ready \\
+21 query screenshots --- Pham Le Cong (\texttt{202417102}) & \texttt{docs/PhotoAndVideo/PhamLeCong/query\_1.png} .. \texttt{query\_20\_2.png} (Section 5.3) & Ready \\
 Individual 20-query videos (3 members) & Submitted outside Git (\texttt{*.mp4} added to \texttt{.gitignore}): \texttt{202417193.mp4}, \texttt{202417101.mp4}, \texttt{202417102.mp4} & Pending \\
 Group Java JDBC Terminal demo video & Submitted outside Git (\texttt{*.mp4} added to \texttt{.gitignore}): \texttt{group\_java\_demo.mp4} & Pending \\
 Final PDF export \& Project Summary page count & Export report (\texttt{10--20} pages) and fill in \texttt{[...]} in \texttt{docs/Phieu\_Tong\_Hop\_Project.md} & Pending \\
