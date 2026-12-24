@@ -6,7 +6,7 @@ Thư mục này dùng để lưu ảnh chụp màn hình kết quả chạy th�
 
 ```text
 docs/PhotoAndVideo/
-├── BuiDucSon/Photo/       # Bùi Đức Sơn (202417193): 1.png .. 20-2.png (26 ảnh)
+├── BuiDucSon/Photo/       # Bùi Đức Sơn (202417193): 1.png .. 20-2.png (25 ảnh)
 ├── PhamDucGiaBao/Photo/   # Phạm Đức Gia Bảo (202417101): query_01.png .. query_20.png (20 ảnh)
 └── PhamLeCong/            # Phạm Lê Công (202417102): query_1.png .. query_20_2.png (21 ảnh)
 ```

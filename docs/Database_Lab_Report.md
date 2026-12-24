@@ -355,11 +355,9 @@ FROM   schedules
 WHERE  day_of_week = 1 AND start_period BETWEEN 1 AND 3;
 ```
 
-![Query 14 (Image 1/3)](PhotoAndVideo/BuiDucSon/Photo/14-1.png)
+![Query 14 (Image 1/2)](PhotoAndVideo/BuiDucSon/Photo/14-1.png)
 
-![Query 14 (Image 2/3)](PhotoAndVideo/BuiDucSon/Photo/14-2.png)
-
-![Query 14 (Image 3/3)](PhotoAndVideo/BuiDucSon/Photo/14-3.png)
+![Query 14 (Image 2/2)](PhotoAndVideo/BuiDucSon/Photo/14-2.png)
 
 #### Query 15 — `Advanced - Function [Group B]`
 
@@ -1379,7 +1377,7 @@ All design, SQL, Java JDBC application, presentation slides, report content, and
 
 | **Item** | **Path / Template Location** | **Status** |
 | --- | --- | --- |
-| 26 query screenshots — Bui Duc Son (`202417193`) | `docs/PhotoAndVideo/BuiDucSon/Photo/1.png` .. `20-2.png` (Section 5.1) | Ready |
+| 25 query screenshots — Bui Duc Son (`202417193`) | `docs/PhotoAndVideo/BuiDucSon/Photo/1.png` .. `20-2.png` (Section 5.1) | Ready |
 | 20 query screenshots — Pham Duc Gia Bao (`202417101`) | `docs/PhotoAndVideo/PhamDucGiaBao/Photo/query_01.png` .. `query_20.png` (Section 5.2) | Ready |
 | 29 query screenshots — Pham Le Cong (`202417102`) | `docs/PhotoAndVideo/PhamLeCong/query_1.png` .. `query_20_2.png` (Section 5.3) | Ready |
 | Individual 20-query videos (3 members) | Submitted outside Git (`*.mp4` added to `.gitignore`): `202417193.mp4`, `202417101.mp4`, `202417102.mp4` | Pending |
