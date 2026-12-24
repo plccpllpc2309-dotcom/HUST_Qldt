@@ -1185,7 +1185,9 @@ FROM   tuitions
 WHERE  status IN ('UNPAID', 'PARTIAL') AND semester_id = '20261';
 ```
 
-![Query 14](PhotoAndVideo/PhamLeCong/query_14.png)
+![Query 14 (Image 1/2)](PhotoAndVideo/PhamLeCong/query_14.png)
+
+![Query 14 (Image 2/2)](PhotoAndVideo/PhamLeCong/query_14_1.png)
 
 #### Query 15 — `Advanced - Function [Group B]`
 
@@ -1240,7 +1242,9 @@ SELECT semester_id, start_date, end_date FROM semesters WHERE semester_id = '202
 CALL sp_cong_extend_semester_end('20261', -7);
 ```
 
-![Query 16](PhotoAndVideo/PhamLeCong/query_16.png)
+![Query 16 (Image 1/2)](PhotoAndVideo/PhamLeCong/query_16_1.png)
+
+![Query 16 (Image 2/2)](PhotoAndVideo/PhamLeCong/query_16_2.png)
 
 #### Query 17 — `Advanced - Trigger [Group B]`
 
@@ -1313,7 +1317,19 @@ SELECT payment_id, amount, note FROM payments WHERE note = 'Test commit';
 DELETE FROM payments WHERE note = 'Test commit';
 ```
 
-![Query 18](PhotoAndVideo/PhamLeCong/query_18.png)
+![Query 18 (Image 1/7)](PhotoAndVideo/PhamLeCong/query_18.png)
+
+![Query 18 (Image 2/7)](PhotoAndVideo/PhamLeCong/query_18_1.png)
+
+![Query 18 (Image 3/7)](PhotoAndVideo/PhamLeCong/query_18_2.png)
+
+![Query 18 (Image 4/7)](PhotoAndVideo/PhamLeCong/query_18_3.png)
+
+![Query 18 (Image 5/7)](PhotoAndVideo/PhamLeCong/query_18_4.png)
+
+![Query 18 (Image 6/7)](PhotoAndVideo/PhamLeCong/query_18_5.png)
+
+![Query 18 (Image 7/7)](PhotoAndVideo/PhamLeCong/query_18_6.png)
 
 #### Query 19 — `Advanced - Role/Permission [Group B]`
 
@@ -1359,13 +1375,13 @@ SELECT COUNT(*) AS semesters_source_count FROM semesters;
 
 ## APPENDIX: SCREENSHOT & VERIFICATION VIDEO TEMPLATE (PENDING)
 
-All design, SQL, Java JDBC application, presentation slides, report content, and 67 individual query screenshots are ready for group review. Remaining items are tracked in the template below (see also `docs/PhotoAndVideo/README.md`):
+All design, SQL, Java JDBC application, presentation slides, report content, and 75 individual query screenshots are ready for group review. Remaining items are tracked in the template below (see also `docs/PhotoAndVideo/README.md`):
 
 | **Item** | **Path / Template Location** | **Status** |
 | --- | --- | --- |
 | 26 query screenshots — Bui Duc Son (`202417193`) | `docs/PhotoAndVideo/BuiDucSon/Photo/1.png` .. `20-2.png` (Section 5.1) | Ready |
 | 20 query screenshots — Pham Duc Gia Bao (`202417101`) | `docs/PhotoAndVideo/PhamDucGiaBao/Photo/query_01.png` .. `query_20.png` (Section 5.2) | Ready |
-| 21 query screenshots — Pham Le Cong (`202417102`) | `docs/PhotoAndVideo/PhamLeCong/query_1.png` .. `query_20_2.png` (Section 5.3) | Ready |
+| 29 query screenshots — Pham Le Cong (`202417102`) | `docs/PhotoAndVideo/PhamLeCong/query_1.png` .. `query_20_2.png` (Section 5.3) | Ready |
 | Individual 20-query videos (3 members) | Submitted outside Git (`*.mp4` added to `.gitignore`): `202417193.mp4`, `202417101.mp4`, `202417102.mp4` | Pending |
 | Group Java JDBC Terminal demo video | Submitted outside Git (`*.mp4` added to `.gitignore`): `group_java_demo.mp4` | Pending |
 | Final PDF export & Project Summary page count | Export report (`10--20` pages) and fill in `[...]` in `docs/Project_Summary_Sheet.md` | Pending |

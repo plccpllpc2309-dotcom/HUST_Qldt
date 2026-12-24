@@ -1303,7 +1303,8 @@ SELECT tuition_id, student_id, total_amount, paid_amount
 FROM   tuitions
 WHERE  status IN ('UNPAID', 'PARTIAL') AND semester_id = '20261';
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_14.png}{Query 14}
+\screenshotbox{PhamLeCong/query_14.png}{Query 14 (Image 1/2)}
+\screenshotbox{PhamLeCong/query_14_1.png}{Query 14 (Image 2/2)}
 
 \queryhead{Query 15}{Advanced - Function [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1356,7 +1357,8 @@ CALL sp_cong_extend_semester_end('20261', 7);
 SELECT semester_id, start_date, end_date FROM semesters WHERE semester_id = '20261';
 CALL sp_cong_extend_semester_end('20261', -7);
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_16.png}{Query 16}
+\screenshotbox{PhamLeCong/query_16_1.png}{Query 16 (Image 1/2)}
+\screenshotbox{PhamLeCong/query_16_2.png}{Query 16 (Image 2/2)}
 
 \queryhead{Query 17}{Advanced - Trigger [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1427,7 +1429,13 @@ ROLLBACK;
 SELECT payment_id, amount, note FROM payments WHERE note = 'Test commit';
 DELETE FROM payments WHERE note = 'Test commit';
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_18.png}{Query 18}
+\screenshotbox{PhamLeCong/query_18.png}{Query 18 (Image 1/7)}
+\screenshotbox{PhamLeCong/query_18_1.png}{Query 18 (Image 2/7)}
+\screenshotbox{PhamLeCong/query_18_2.png}{Query 18 (Image 3/7)}
+\screenshotbox{PhamLeCong/query_18_3.png}{Query 18 (Image 4/7)}
+\screenshotbox{PhamLeCong/query_18_4.png}{Query 18 (Image 5/7)}
+\screenshotbox{PhamLeCong/query_18_5.png}{Query 18 (Image 6/7)}
+\screenshotbox{PhamLeCong/query_18_6.png}{Query 18 (Image 7/7)}
 
 \queryhead{Query 19}{Advanced - Role/Permission [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1471,7 +1479,7 @@ SELECT COUNT(*) AS semesters_source_count FROM semesters;
 \section*{APPENDIX: SCREENSHOT \& VERIFICATION VIDEO TEMPLATE (PENDING)}
 \addcontentsline{toc}{section}{APPENDIX: SCREENSHOT \& VERIFICATION VIDEO TEMPLATE (PENDING)}
 
-All design, SQL, Java JDBC application, presentation slides, report content, and 67 individual query screenshots are ready for group review. Remaining items are tracked in the template below (see also \texttt{docs/PhotoAndVideo/README.md}):
+All design, SQL, Java JDBC application, presentation slides, report content, and 75 individual query screenshots are ready for group review. Remaining items are tracked in the template below (see also \texttt{docs/PhotoAndVideo/README.md}):
 
 \begingroup
 \footnotesize
@@ -1490,7 +1498,7 @@ All design, SQL, Java JDBC application, presentation slides, report content, and
 \endfoot
 26 query screenshots --- Bui Duc Son (\texttt{202417193}) & \texttt{docs/PhotoAndVideo/BuiDucSon/Photo/1.png} .. \texttt{20-2.png} (Section 5.1) & Ready \\
 20 query screenshots --- Pham Duc Gia Bao (\texttt{202417101}) & \texttt{docs/PhotoAndVideo/PhamDucGiaBao/Photo/query\_01.png} .. \texttt{query\_20.png} (Section 5.2) & Ready \\
-21 query screenshots --- Pham Le Cong (\texttt{202417102}) & \texttt{docs/PhotoAndVideo/PhamLeCong/query\_1.png} .. \texttt{query\_20\_2.png} (Section 5.3) & Ready \\
+29 query screenshots --- Pham Le Cong (\texttt{202417102}) & \texttt{docs/PhotoAndVideo/PhamLeCong/query\_1.png} .. \texttt{query\_20\_2.png} (Section 5.3) & Ready \\
 Individual 20-query videos (3 members) & Submitted outside Git (\texttt{*.mp4} added to \texttt{.gitignore}): \texttt{202417193.mp4}, \texttt{202417101.mp4}, \texttt{202417102.mp4} & Pending \\
 Group Java JDBC Terminal demo video & Submitted outside Git (\texttt{*.mp4} added to \texttt{.gitignore}): \texttt{group\_java\_demo.mp4} & Pending \\
 Final PDF export \& Project Summary page count & Export report (\texttt{10--20} pages) and fill in \texttt{[...]} in \texttt{docs/Project\_Summary\_Sheet.md} & Pending \\
