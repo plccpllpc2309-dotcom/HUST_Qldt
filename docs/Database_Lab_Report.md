@@ -971,7 +971,7 @@ WHERE  t.semester_id = '20251'
 ORDER  BY remaining_debt DESC, t.student_id;
 ```
 
-![Query 1](PhotoAndVideo/PhamLeCong/query_1.png)
+![Query 1](PhotoAndVideo/PhamLeCong/Photo/query_1.png)
 
 #### Query 2 — `Basic (SELECT)`
 
@@ -988,7 +988,7 @@ GROUP  BY t.semester_id
 ORDER  BY t.semester_id DESC;
 ```
 
-![Query 2](PhotoAndVideo/PhamLeCong/query_2.png)
+![Query 2](PhotoAndVideo/PhamLeCong/Photo/query_2.png)
 
 #### Query 3 — `Basic (SELECT)`
 
@@ -1001,7 +1001,7 @@ GROUP  BY p.payment_method
 ORDER  BY total_amount DESC;
 ```
 
-![Query 3](PhotoAndVideo/PhamLeCong/query_3.png)
+![Query 3](PhotoAndVideo/PhamLeCong/Photo/query_3.png)
 
 #### Query 4 — `Basic (SELECT)`
 
@@ -1015,7 +1015,7 @@ FROM   semesters
 ORDER  BY semester_id DESC;
 ```
 
-![Query 4](PhotoAndVideo/PhamLeCong/query_4.png)
+![Query 4](PhotoAndVideo/PhamLeCong/Photo/query_4.png)
 
 #### Query 5 — `Basic (SELECT)`
 
@@ -1029,7 +1029,7 @@ GROUP  BY r.role_name
 ORDER  BY account_count DESC, r.role_name;
 ```
 
-![Query 5](PhotoAndVideo/PhamLeCong/query_5.png)
+![Query 5](PhotoAndVideo/PhamLeCong/Photo/query_5.png)
 
 #### Query 6 — `Basic (SELECT)`
 
@@ -1043,7 +1043,7 @@ HAVING COUNT(*) >= 10
 ORDER  BY log_count DESC;
 ```
 
-![Query 6](PhotoAndVideo/PhamLeCong/query_6.png)
+![Query 6](PhotoAndVideo/PhamLeCong/Photo/query_6.png)
 
 #### Query 7 — `Basic (SELECT)`
 
@@ -1061,7 +1061,7 @@ ORDER  BY p.amount DESC, p.payment_id DESC
 LIMIT  20;
 ```
 
-![Query 7](PhotoAndVideo/PhamLeCong/query_7.png)
+![Query 7](PhotoAndVideo/PhamLeCong/Photo/query_7.png)
 
 #### Query 8 — `Basic (INSERT)`
 
@@ -1072,7 +1072,7 @@ INSERT INTO user_accounts (username, password_hash, full_name, email, role_id, i
 VALUES ('staff_temp', '123456', 'Nguyen Van Tam', 'tam.nv@hust.edu.vn', 5, TRUE);
 ```
 
-![Query 8](PhotoAndVideo/PhamLeCong/query_8.png)
+![Query 8](PhotoAndVideo/PhamLeCong/Photo/query_8.png)
 
 #### Query 9 — `Basic (UPDATE)`
 
@@ -1084,7 +1084,7 @@ SET    is_active = FALSE
 WHERE  username = 'staff_temp';
 ```
 
-![Query 9](PhotoAndVideo/PhamLeCong/query_9.png)
+![Query 9](PhotoAndVideo/PhamLeCong/Photo/query_9.png)
 
 #### Query 10 — `Basic (DELETE)`
 
@@ -1095,7 +1095,7 @@ DELETE FROM user_accounts
 WHERE  username = 'staff_temp';
 ```
 
-![Query 10](PhotoAndVideo/PhamLeCong/query_10.png)
+![Query 10](PhotoAndVideo/PhamLeCong/Photo/query_10.png)
 
 #### Query 11 — `Advanced - Subquery [Group A]`
 
@@ -1114,7 +1114,7 @@ ORDER  BY t.total_amount DESC, t.student_id
 LIMIT  20;
 ```
 
-![Query 11](PhotoAndVideo/PhamLeCong/query_11.png)
+![Query 11](PhotoAndVideo/PhamLeCong/Photo/query_11.png)
 
 #### Query 12 — `Advanced - CTE (WITH) [Group A]`
 
@@ -1138,7 +1138,7 @@ ORDER  BY d.remaining_debt DESC, d.student_id
 LIMIT  20;
 ```
 
-![Query 12](PhotoAndVideo/PhamLeCong/query_12.png)
+![Query 12](PhotoAndVideo/PhamLeCong/Photo/query_12.png)
 
 #### Query 13 — `Advanced - View [Group A]`
 
@@ -1161,7 +1161,7 @@ GROUP  BY t.semester_id, p.program_code, p.program_name;
 SELECT * FROM vw_cong_finance_by_program WHERE semester_id = '20241' ORDER BY program_code;
 ```
 
-![Query 13](PhotoAndVideo/PhamLeCong/query_13.png)
+![Query 13](PhotoAndVideo/PhamLeCong/Photo/query_13.png)
 
 #### Query 14 — `Advanced - Index [Group A]`
 
@@ -1183,9 +1183,9 @@ FROM   tuitions
 WHERE  status IN ('UNPAID', 'PARTIAL') AND semester_id = '20261';
 ```
 
-![Query 14 (Image 1/2)](PhotoAndVideo/PhamLeCong/query_14.png)
+![Query 14 (Image 1/2)](PhotoAndVideo/PhamLeCong/Photo/query_14.png)
 
-![Query 14 (Image 2/2)](PhotoAndVideo/PhamLeCong/query_14_1.png)
+![Query 14 (Image 2/2)](PhotoAndVideo/PhamLeCong/Photo/query_14_1.png)
 
 #### Query 15 — `Advanced - Function [Group B]`
 
@@ -1213,7 +1213,7 @@ WHERE  student_id IN ('202417193', '202410001')
 ORDER  BY student_id;
 ```
 
-![Query 15](PhotoAndVideo/PhamLeCong/query_15.png)
+![Query 15](PhotoAndVideo/PhamLeCong/Photo/query_15.png)
 
 #### Query 16 — `Advanced - Procedure [Group B]`
 
@@ -1240,9 +1240,9 @@ SELECT semester_id, start_date, end_date FROM semesters WHERE semester_id = '202
 CALL sp_cong_extend_semester_end('20261', -7);
 ```
 
-![Query 16 (Image 1/2)](PhotoAndVideo/PhamLeCong/query_16_1.png)
+![Query 16 (Image 1/2)](PhotoAndVideo/PhamLeCong/Photo/query_16_1.png)
 
-![Query 16 (Image 2/2)](PhotoAndVideo/PhamLeCong/query_16_2.png)
+![Query 16 (Image 2/2)](PhotoAndVideo/PhamLeCong/Photo/query_16_2.png)
 
 #### Query 17 — `Advanced - Trigger [Group B]`
 
@@ -1288,7 +1288,7 @@ EXCEPTION WHEN OTHERS THEN
 END $$;
 ```
 
-![Query 17](PhotoAndVideo/PhamLeCong/query_17.png)
+![Query 17](PhotoAndVideo/PhamLeCong/Photo/query_17.png)
 
 #### Query 18 — `Advanced - Transaction [Group B]`
 
@@ -1315,19 +1315,19 @@ SELECT payment_id, amount, note FROM payments WHERE note = 'Test commit';
 DELETE FROM payments WHERE note = 'Test commit';
 ```
 
-![Query 18 (Image 1/7)](PhotoAndVideo/PhamLeCong/query_18.png)
+![Query 18 (Image 1/7)](PhotoAndVideo/PhamLeCong/Photo/query_18.png)
 
-![Query 18 (Image 2/7)](PhotoAndVideo/PhamLeCong/query_18_1.png)
+![Query 18 (Image 2/7)](PhotoAndVideo/PhamLeCong/Photo/query_18_1.png)
 
-![Query 18 (Image 3/7)](PhotoAndVideo/PhamLeCong/query_18_2.png)
+![Query 18 (Image 3/7)](PhotoAndVideo/PhamLeCong/Photo/query_18_2.png)
 
-![Query 18 (Image 4/7)](PhotoAndVideo/PhamLeCong/query_18_3.png)
+![Query 18 (Image 4/7)](PhotoAndVideo/PhamLeCong/Photo/query_18_3.png)
 
-![Query 18 (Image 5/7)](PhotoAndVideo/PhamLeCong/query_18_4.png)
+![Query 18 (Image 5/7)](PhotoAndVideo/PhamLeCong/Photo/query_18_4.png)
 
-![Query 18 (Image 6/7)](PhotoAndVideo/PhamLeCong/query_18_5.png)
+![Query 18 (Image 6/7)](PhotoAndVideo/PhamLeCong/Photo/query_18_5.png)
 
-![Query 18 (Image 7/7)](PhotoAndVideo/PhamLeCong/query_18_6.png)
+![Query 18 (Image 7/7)](PhotoAndVideo/PhamLeCong/Photo/query_18_6.png)
 
 #### Query 19 — `Advanced - Role/Permission [Group B]`
 
@@ -1351,7 +1351,7 @@ WHERE  grantee = 'role_cong_cashier'
 ORDER  BY table_name, privilege_type;
 ```
 
-![Query 19](PhotoAndVideo/PhamLeCong/query_19.png)
+![Query 19](PhotoAndVideo/PhamLeCong/Photo/query_19.png)
 
 #### Query 20 — `Advanced - Backup/Restore [Group B]`
 
@@ -1365,9 +1365,9 @@ ORDER  BY table_name, privilege_type;
 SELECT COUNT(*) AS semesters_source_count FROM semesters;
 ```
 
-![Query 20 (Image 1/2)](PhotoAndVideo/PhamLeCong/query_20_1.png)
+![Query 20 (Image 1/2)](PhotoAndVideo/PhamLeCong/Photo/query_20_1.png)
 
-![Query 20 (Image 2/2)](PhotoAndVideo/PhamLeCong/query_20_2.png)
+![Query 20 (Image 2/2)](PhotoAndVideo/PhamLeCong/Photo/query_20_2.png)
 
 ---
 
@@ -1379,7 +1379,7 @@ All design, SQL, Java JDBC application, presentation slides, report content, and
 | --- | --- | --- |
 | 25 query screenshots — Bui Duc Son (`202417193`) | `docs/PhotoAndVideo/BuiDucSon/Photo/1.png` .. `20-2.png` (Section 5.1) | Ready |
 | 20 query screenshots — Pham Duc Gia Bao (`202417101`) | `docs/PhotoAndVideo/PhamDucGiaBao/Photo/query_01.png` .. `query_20.png` (Section 5.2) | Ready |
-| 29 query screenshots — Pham Le Cong (`202417102`) | `docs/PhotoAndVideo/PhamLeCong/query_1.png` .. `query_20_2.png` (Section 5.3) | Ready |
+| 29 query screenshots — Pham Le Cong (`202417102`) | `docs/PhotoAndVideo/PhamLeCong/Photo/query_1.png` .. `query_20_2.png` (Section 5.3) | Ready |
 | Individual 20-query videos (3 members) | Submitted outside Git (`*.mp4` added to `.gitignore`): `202417193.mp4`, `202417101.mp4`, `202417102.mp4` | Pending |
 | Group Java JDBC Terminal demo video | Submitted outside Git (`*.mp4` added to `.gitignore`): `group_java_demo.mp4` | Pending |
 | Final PDF export & Project Summary page count | Export report (`10--20` pages) and fill in `[...]` in `docs/Project_Summary_Sheet.md` | Pending |

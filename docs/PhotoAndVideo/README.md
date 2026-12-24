@@ -8,12 +8,12 @@ Thư mục này dùng để lưu ảnh chụp màn hình kết quả chạy th�
 docs/PhotoAndVideo/
 ├── BuiDucSon/Photo/       # Bùi Đức Sơn (202417193): 1.png .. 20-2.png (25 ảnh)
 ├── PhamDucGiaBao/Photo/   # Phạm Đức Gia Bảo (202417101): query_01.png .. query_20.png (20 ảnh)
-└── PhamLeCong/            # Phạm Lê Công (202417102): query_1.png .. query_20_2.png (21 ảnh)
+└── PhamLeCong/Photo/      # Phạm Lê Công (202417102): query_1.png .. query_20_2.png (29 ảnh)
 ```
 
 ## Quy ước đặt tên file
 
-- **Ảnh chụp kết quả từng câu**: Đã khớp trực tiếp với `\screenshotbox` trong `docs/Bao_Cao_Bai_Tap_Lon.tex` và `docs/Database_Lab_Report.tex` (`67` ảnh).
+- **Ảnh chụp kết quả từng câu**: Đã khớp trực tiếp với `\screenshotbox` trong `docs/Database_Lab_Report.tex` (`74` ảnh: Sơn `25`, Bảo `20`, Công `29`).
 - **Câu 20 (Backup/Restore)**: chụp đầy đủ lệnh `pg_dump`, `psql -d kiemtra -f ...`, và đối chiếu `SELECT COUNT(*)` trên cả `academic_mgmt` và `kiemtra`.
 
 ## Lưu ý về Video (không commit lên Git)

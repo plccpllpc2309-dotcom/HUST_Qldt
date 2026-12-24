@@ -1103,7 +1103,7 @@ WHERE  t.semester_id = '20251'
   AND  t.status IN ('UNPAID', 'PARTIAL')
 ORDER  BY remaining_debt DESC, t.student_id;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_1.png}{Query 1}
+\screenshotbox{PhamLeCong/Photo/query_1.png}{Query 1}
 
 \queryhead{Query 2}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1119,7 +1119,7 @@ FROM   tuitions t
 GROUP  BY t.semester_id
 ORDER  BY t.semester_id DESC;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_2.png}{Query 2}
+\screenshotbox{PhamLeCong/Photo/query_2.png}{Query 2}
 
 \queryhead{Query 3}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1131,7 +1131,7 @@ FROM   payments p
 GROUP  BY p.payment_method
 ORDER  BY total_amount DESC;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_3.png}{Query 3}
+\screenshotbox{PhamLeCong/Photo/query_3.png}{Query 3}
 
 \queryhead{Query 4}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1144,7 +1144,7 @@ SELECT semester_id, semester_name, start_date, end_date,
 FROM   semesters
 ORDER  BY semester_id DESC;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_4.png}{Query 4}
+\screenshotbox{PhamLeCong/Photo/query_4.png}{Query 4}
 
 \queryhead{Query 5}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1157,7 +1157,7 @@ LEFT JOIN user_accounts u ON u.role_id = r.role_id AND u.is_active = TRUE
 GROUP  BY r.role_name
 ORDER  BY account_count DESC, r.role_name;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_5.png}{Query 5}
+\screenshotbox{PhamLeCong/Photo/query_5.png}{Query 5}
 
 \queryhead{Query 6}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1170,7 +1170,7 @@ GROUP  BY table_name, action
 HAVING COUNT(*) >= 10
 ORDER  BY log_count DESC;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_6.png}{Query 6}
+\screenshotbox{PhamLeCong/Photo/query_6.png}{Query 6}
 
 \queryhead{Query 7}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1187,7 +1187,7 @@ LEFT JOIN user_accounts u_staff ON u_staff.user_id = p.recorded_by
 ORDER  BY p.amount DESC, p.payment_id DESC
 LIMIT  20;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_7.png}{Query 7}
+\screenshotbox{PhamLeCong/Photo/query_7.png}{Query 7}
 
 \queryhead{Query 8}{Basic (INSERT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1197,7 +1197,7 @@ LIMIT  20;
 INSERT INTO user_accounts (username, password_hash, full_name, email, role_id, is_active)
 VALUES ('staff_temp', '123456', 'Nguyen Van Tam', 'tam.nv@hust.edu.vn', 5, TRUE);
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_8.png}{Query 8}
+\screenshotbox{PhamLeCong/Photo/query_8.png}{Query 8}
 
 \queryhead{Query 9}{Basic (UPDATE)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1208,7 +1208,7 @@ UPDATE user_accounts
 SET    is_active = FALSE
 WHERE  username = 'staff_temp';
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_9.png}{Query 9}
+\screenshotbox{PhamLeCong/Photo/query_9.png}{Query 9}
 
 \queryhead{Query 10}{Basic (DELETE)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1218,7 +1218,7 @@ WHERE  username = 'staff_temp';
 DELETE FROM user_accounts
 WHERE  username = 'staff_temp';
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_10.png}{Query 10}
+\screenshotbox{PhamLeCong/Photo/query_10.png}{Query 10}
 
 \queryhead{Query 11}{Advanced - Subquery [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1236,7 +1236,7 @@ WHERE  t.semester_id = '20241'
 ORDER  BY t.total_amount DESC, t.student_id
 LIMIT  20;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_11.png}{Query 11}
+\screenshotbox{PhamLeCong/Photo/query_11.png}{Query 11}
 
 \queryhead{Query 12}{Advanced - CTE (WITH) [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1259,7 +1259,7 @@ WHERE  d.remaining_debt > 0
 ORDER  BY d.remaining_debt DESC, d.student_id
 LIMIT  20;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_12.png}{Query 12}
+\screenshotbox{PhamLeCong/Photo/query_12.png}{Query 12}
 
 \queryhead{Query 13}{Advanced - View [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1281,7 +1281,7 @@ GROUP  BY t.semester_id, p.program_code, p.program_name;
 
 SELECT * FROM vw_cong_finance_by_program WHERE semester_id = '20241' ORDER BY program_code;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_13.png}{Query 13}
+\screenshotbox{PhamLeCong/Photo/query_13.png}{Query 13}
 
 \queryhead{Query 14}{Advanced - Index [Group A]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1302,8 +1302,8 @@ SELECT tuition_id, student_id, total_amount, paid_amount
 FROM   tuitions
 WHERE  status IN ('UNPAID', 'PARTIAL') AND semester_id = '20261';
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_14.png}{Query 14 (Image 1/2)}
-\screenshotbox{PhamLeCong/query_14_1.png}{Query 14 (Image 2/2)}
+\screenshotbox{PhamLeCong/Photo/query_14.png}{Query 14 (Image 1/2)}
+\screenshotbox{PhamLeCong/Photo/query_14_1.png}{Query 14 (Image 2/2)}
 
 \queryhead{Query 15}{Advanced - Function [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1330,7 +1330,7 @@ FROM   students
 WHERE  student_id IN ('202417193', '202410001')
 ORDER  BY student_id;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_15.png}{Query 15}
+\screenshotbox{PhamLeCong/Photo/query_15.png}{Query 15}
 
 \queryhead{Query 16}{Advanced - Procedure [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1356,8 +1356,8 @@ CALL sp_cong_extend_semester_end('20261', 7);
 SELECT semester_id, start_date, end_date FROM semesters WHERE semester_id = '20261';
 CALL sp_cong_extend_semester_end('20261', -7);
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_16_1.png}{Query 16 (Image 1/2)}
-\screenshotbox{PhamLeCong/query_16_2.png}{Query 16 (Image 2/2)}
+\screenshotbox{PhamLeCong/Photo/query_16_1.png}{Query 16 (Image 1/2)}
+\screenshotbox{PhamLeCong/Photo/query_16_2.png}{Query 16 (Image 2/2)}
 
 \queryhead{Query 17}{Advanced - Trigger [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1402,7 +1402,7 @@ EXCEPTION WHEN OTHERS THEN
     RAISE NOTICE 'Trigger fired as expected: %', SQLERRM;
 END $$;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_17.png}{Query 17}
+\screenshotbox{PhamLeCong/Photo/query_17.png}{Query 17}
 
 \queryhead{Query 18}{Advanced - Transaction [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1428,13 +1428,13 @@ ROLLBACK;
 SELECT payment_id, amount, note FROM payments WHERE note = 'Test commit';
 DELETE FROM payments WHERE note = 'Test commit';
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_18.png}{Query 18 (Image 1/7)}
-\screenshotbox{PhamLeCong/query_18_1.png}{Query 18 (Image 2/7)}
-\screenshotbox{PhamLeCong/query_18_2.png}{Query 18 (Image 3/7)}
-\screenshotbox{PhamLeCong/query_18_3.png}{Query 18 (Image 4/7)}
-\screenshotbox{PhamLeCong/query_18_4.png}{Query 18 (Image 5/7)}
-\screenshotbox{PhamLeCong/query_18_5.png}{Query 18 (Image 6/7)}
-\screenshotbox{PhamLeCong/query_18_6.png}{Query 18 (Image 7/7)}
+\screenshotbox{PhamLeCong/Photo/query_18.png}{Query 18 (Image 1/7)}
+\screenshotbox{PhamLeCong/Photo/query_18_1.png}{Query 18 (Image 2/7)}
+\screenshotbox{PhamLeCong/Photo/query_18_2.png}{Query 18 (Image 3/7)}
+\screenshotbox{PhamLeCong/Photo/query_18_3.png}{Query 18 (Image 4/7)}
+\screenshotbox{PhamLeCong/Photo/query_18_4.png}{Query 18 (Image 5/7)}
+\screenshotbox{PhamLeCong/Photo/query_18_5.png}{Query 18 (Image 6/7)}
+\screenshotbox{PhamLeCong/Photo/query_18_6.png}{Query 18 (Image 7/7)}
 
 \queryhead{Query 19}{Advanced - Role/Permission [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1457,7 +1457,7 @@ FROM   information_schema.role_table_grants
 WHERE  grantee = 'role_cong_cashier'
 ORDER  BY table_name, privilege_type;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_19.png}{Query 19}
+\screenshotbox{PhamLeCong/Photo/query_19.png}{Query 19}
 
 \queryhead{Query 20}{Advanced - Backup/Restore [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
@@ -1470,8 +1470,8 @@ ORDER  BY table_name, privilege_type;
 --   psql -U postgres -d kiemtra -c "SELECT COUNT(*) AS semesters_restored FROM semesters;"
 SELECT COUNT(*) AS semesters_source_count FROM semesters;
 \end{lstlisting}
-\screenshotbox{PhamLeCong/query_20_1.png}{Query 20 (Image 1/2)}
-\screenshotbox{PhamLeCong/query_20_2.png}{Query 20 (Image 2/2)}
+\screenshotbox{PhamLeCong/Photo/query_20_1.png}{Query 20 (Image 1/2)}
+\screenshotbox{PhamLeCong/Photo/query_20_2.png}{Query 20 (Image 2/2)}
 
 \vspace{4pt}
 
@@ -1497,7 +1497,7 @@ All design, SQL, Java JDBC application, presentation slides, report content, and
 \endfoot
 25 query screenshots --- Bui Duc Son (\texttt{202417193}) & \texttt{docs/PhotoAndVideo/BuiDucSon/Photo/1.png} .. \texttt{20-2.png} (Section 5.1) & Ready \\
 20 query screenshots --- Pham Duc Gia Bao (\texttt{202417101}) & \texttt{docs/PhotoAndVideo/PhamDucGiaBao/Photo/query\_01.png} .. \texttt{query\_20.png} (Section 5.2) & Ready \\
-29 query screenshots --- Pham Le Cong (\texttt{202417102}) & \texttt{docs/PhotoAndVideo/PhamLeCong/query\_1.png} .. \texttt{query\_20\_2.png} (Section 5.3) & Ready \\
+29 query screenshots --- Pham Le Cong (\texttt{202417102}) & \texttt{docs/PhotoAndVideo/PhamLeCong/Photo/query\_1.png} .. \texttt{query\_20\_2.png} (Section 5.3) & Ready \\
 Individual 20-query videos (3 members) & Submitted outside Git (\texttt{*.mp4} added to \texttt{.gitignore}): \texttt{202417193.mp4}, \texttt{202417101.mp4}, \texttt{202417102.mp4} & Pending \\
 Group Java JDBC Terminal demo video & Submitted outside Git (\texttt{*.mp4} added to \texttt{.gitignore}): \texttt{group\_java\_demo.mp4} & Pending \\
 Final PDF export \& Project Summary page count & Export report (\texttt{10--20} pages) and fill in \texttt{[...]} in \texttt{docs/Project\_Summary\_Sheet.md} & Pending \\
