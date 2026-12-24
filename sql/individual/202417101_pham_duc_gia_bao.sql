@@ -8,7 +8,7 @@ WHERE  s.cohort = 'K69'
 ORDER  BY s.student_id;
 
 -- Câu 2 | Loại: CB (SELECT) | Yêu cầu: Đếm số lượng sinh viên đang theo học theo từng chương trình đào tạo và từng khóa học.
-SELECT p.program_code, p.program_name, s.cohort, COUNT(*) AS so_sinh_vien
+SELECT p.program_code, p.program_name, s.cohort, COUNT(*) AS student_count
 FROM   students s
 JOIN   programs p ON p.program_id = s.program_id
 GROUP  BY p.program_code, p.program_name, s.cohort
@@ -25,11 +25,12 @@ WHERE  cs.semester_id = '20261'
 ORDER  BY r.registration_id
 LIMIT  30;
 
--- Câu 4 | Loại: CB (SELECT) | Yêu cầu: Tính điểm trung bình tổng kết thang 10 và số sinh viên đạt điểm A hoặc A+ của từng học phần đã khóa điểm trong học kỳ 20241.
+-- Câu 4 | Loại: CB (SELECT) | Yêu cầu: Tính điểm trung bình, điểm cao nhất và điểm thấp nhất thang 10 của từng học phần đã khóa điểm trong học kỳ 20241.
 SELECT cs.course_id, c.course_name,
-       COUNT(*) AS so_sv_co_diem,
-       ROUND(AVG(g.total_score), 2) AS diem_tb,
-       COUNT(*) FILTER (WHERE g.letter_grade IN ('A', 'A+')) AS so_diem_a
+       COUNT(*) AS graded_students,
+       ROUND(AVG(g.total_score), 2) AS avg_score,
+       MAX(g.total_score) AS max_score,
+       MIN(g.total_score) AS min_score
 FROM   grades g
 JOIN   registrations r   ON r.registration_id = g.registration_id
 JOIN   class_sections cs ON cs.section_id     = r.section_id
@@ -37,17 +38,17 @@ JOIN   courses c         ON c.course_id       = cs.course_id
 WHERE  cs.semester_id = '20241'
   AND  g.status = 'LOCKED'
 GROUP  BY cs.course_id, c.course_name
-ORDER  BY diem_tb DESC;
+ORDER  BY avg_score DESC;
 
 -- Câu 5 | Loại: CB (SELECT) | Yêu cầu: Liệt kê các giảng viên được phân công giảng dạy từ 2 lớp học phần trở lên.
-SELECT l.lecturer_id, u.full_name, l.title, f.faculty_code, COUNT(cs.section_id) AS so_lop_day
+SELECT l.lecturer_id, u.full_name, l.title, f.faculty_code, COUNT(cs.section_id) AS teaching_sections
 FROM   lecturers l
 JOIN   user_accounts u   ON u.user_id    = l.user_id
 JOIN   faculties f       ON f.faculty_id = l.faculty_id
 JOIN   class_sections cs ON cs.lecturer_id = l.lecturer_id
 GROUP  BY l.lecturer_id, u.full_name, l.title, f.faculty_code
 HAVING COUNT(cs.section_id) >= 2
-ORDER  BY so_lop_day DESC, l.lecturer_id;
+ORDER  BY teaching_sections DESC, l.lecturer_id;
 
 -- Câu 6 | Loại: CB (SELECT) | Yêu cầu: Tìm 10 sinh viên có điểm tổng kết cao nhất ở học phần IT3292 trong các học kỳ đã khóa điểm.
 SELECT r.student_id, u.full_name, cs.semester_id, g.midterm_score, g.final_score, g.total_score, g.letter_grade
@@ -62,7 +63,7 @@ ORDER  BY g.total_score DESC, g.final_score DESC
 LIMIT  10;
 
 -- Câu 7 | Loại: CB (SELECT) | Yêu cầu: Thống kê tổng số tín chỉ đang đăng ký của từng sinh viên trong học kỳ 20261 và chỉ hiển thị những sinh viên đăng ký từ 3 tín chỉ trở lên.
-SELECT r.student_id, u.full_name, SUM(c.credits) AS tong_tin_chi, COUNT(*) AS so_mon
+SELECT r.student_id, u.full_name, SUM(c.credits) AS total_credits, COUNT(*) AS course_count
 FROM   registrations r
 JOIN   class_sections cs ON cs.section_id = r.section_id
 JOIN   courses c         ON c.course_id   = cs.course_id
@@ -72,7 +73,7 @@ WHERE  cs.semester_id = '20261'
   AND  r.status = 'REGISTERED'
 GROUP  BY r.student_id, u.full_name
 HAVING SUM(c.credits) >= 3
-ORDER  BY tong_tin_chi DESC, r.student_id
+ORDER  BY total_credits DESC, r.student_id
 LIMIT  30;
 
 -- Câu 8 | Loại: CB (INSERT) | Yêu cầu: Ghi nhận một lượt đăng ký thử nghiệm cho sinh viên 202417102 vào lớp mở 106 của học phần IT3283 trong học kỳ 20261.
@@ -110,8 +111,8 @@ LIMIT  30;
 -- Câu 12 | Loại: NC - CTE (WITH) [Nhóm A] | Yêu cầu: Tính điểm trung bình học kỳ 20241 của từng sinh viên và liệt kê 15 sinh viên có điểm từ 3.20 trở lên cao nhất.
 WITH gpa_20241 AS (
     SELECT r.student_id,
-           SUM(c.credits) AS tong_tin_chi,
-           ROUND(SUM(g.grade_point * c.credits) / NULLIF(SUM(c.credits), 0), 2) AS gpa
+           SUM(c.credits) AS total_credits,
+           ROUND(SUM(g.grade_point * c.credits) / SUM(c.credits), 2) AS gpa
     FROM   registrations r
     JOIN   class_sections cs ON cs.section_id     = r.section_id
     JOIN   courses c         ON c.course_id       = cs.course_id
@@ -121,8 +122,9 @@ WITH gpa_20241 AS (
       AND  g.status = 'LOCKED'
       AND  g.grade_point IS NOT NULL
     GROUP  BY r.student_id
+    HAVING SUM(c.credits) > 0
 )
-SELECT t.student_id, u.full_name, t.tong_tin_chi, t.gpa
+SELECT t.student_id, u.full_name, t.total_credits, t.gpa
 FROM   gpa_20241 t
 JOIN   students s      ON s.student_id = t.student_id
 JOIN   user_accounts u ON u.user_id    = s.user_id
@@ -131,24 +133,29 @@ ORDER  BY t.gpa DESC, t.student_id
 LIMIT  15;
 
 -- Câu 13 | Loại: NC - View [Nhóm A] | Yêu cầu: Tạo khung nhìn thống kê số tín chỉ đang nợ do điểm F đã khóa của từng sinh viên rồi truy vấn các sinh viên đang nợ tín chỉ.
+DROP VIEW IF EXISTS vw_bao_student_debt_credits;
 CREATE OR REPLACE VIEW vw_bao_student_debt_credits AS
 SELECT s.student_id,
        u.full_name,
        p.program_code,
-       COALESCE(SUM(c.credits), 0)::INT AS tin_chi_no
+       SUM(c.credits) AS failed_credits
 FROM   students s
-JOIN   user_accounts u      ON u.user_id    = s.user_id
-JOIN   programs p           ON p.program_id = s.program_id
-LEFT JOIN registrations r   ON r.student_id = s.student_id AND r.status = 'REGISTERED'
-LEFT JOIN grades g          ON g.registration_id = r.registration_id AND g.status = 'LOCKED' AND g.letter_grade = 'F'
-LEFT JOIN class_sections cs ON cs.section_id = r.section_id AND g.grade_id IS NOT NULL
-LEFT JOIN courses c         ON c.course_id   = cs.course_id
+JOIN   user_accounts u   ON u.user_id         = s.user_id
+JOIN   programs p        ON p.program_id      = s.program_id
+JOIN   registrations r   ON r.student_id      = s.student_id
+JOIN   grades g          ON g.registration_id = r.registration_id
+JOIN   class_sections cs ON cs.section_id     = r.section_id
+JOIN   courses c         ON c.course_id       = cs.course_id
+WHERE  r.status = 'REGISTERED'
+  AND  g.status = 'LOCKED'
+  AND  g.letter_grade = 'F'
 GROUP  BY s.student_id, u.full_name, p.program_code;
 
-SELECT * FROM vw_bao_student_debt_credits WHERE tin_chi_no > 0 ORDER BY tin_chi_no DESC, student_id LIMIT 20;
+SELECT * FROM vw_bao_student_debt_credits ORDER BY failed_credits DESC, student_id LIMIT 20;
 
 -- Câu 14 | Loại: NC - Index [Nhóm A] | Yêu cầu: Tạo chỉ mục bán phần hỗ trợ thống kê điểm chữ trên các bản ghi điểm đã khóa, sau đó kiểm tra chỉ mục và xem kế hoạch thực thi.
-CREATE INDEX IF NOT EXISTS idx_bao_grades_locked_letter
+DROP INDEX IF EXISTS idx_bao_grades_locked_letter;
+CREATE INDEX idx_bao_grades_locked_letter
     ON grades (letter_grade)
     WHERE status = 'LOCKED';
 
@@ -168,11 +175,14 @@ BEGIN
     SELECT cpa INTO v_cpa
     FROM   vw_student_cpa
     WHERE  student_id = p_student_id;
-    RETURN COALESCE(v_cpa, 0.00);
+    IF v_cpa IS NULL THEN
+        RETURN 0.00;
+    END IF;
+    RETURN v_cpa;
 END;
 $$ LANGUAGE plpgsql;
 
-SELECT s.student_id, fn_bao_get_student_cpa(s.student_id) AS cpa_hien_tai
+SELECT s.student_id, fn_bao_get_student_cpa(s.student_id) AS current_cpa
 FROM   students s
 WHERE  s.student_id IN ('202417193', '202417101', '202417102', '202410002')
 ORDER  BY s.student_id;
@@ -206,12 +216,14 @@ RETURNS TRIGGER AS $$
 DECLARE
     v_status VARCHAR(20);
 BEGIN
-    SELECT academic_status INTO v_status
-    FROM   students
-    WHERE  student_id = NEW.student_id;
+    IF NEW.status = 'REGISTERED' THEN
+        SELECT academic_status INTO v_status
+        FROM   students
+        WHERE  student_id = NEW.student_id;
 
-    IF v_status = 'DISMISSED' THEN
-        RAISE EXCEPTION 'Student % is DISMISSED and cannot register for classes', NEW.student_id;
+        IF v_status = 'DISMISSED' THEN
+            RAISE EXCEPTION 'Student % is DISMISSED and cannot register for classes', NEW.student_id;
+        END IF;
     END IF;
     RETURN NEW;
 END;
@@ -221,7 +233,6 @@ DROP TRIGGER IF EXISTS trg_bao_prevent_dismissed_reg ON registrations;
 CREATE TRIGGER trg_bao_prevent_dismissed_reg
 BEFORE INSERT ON registrations
 FOR EACH ROW
-WHEN (NEW.status = 'REGISTERED')
 EXECUTE FUNCTION fn_bao_check_student_active_reg();
 
 DO $$
@@ -235,25 +246,22 @@ BEGIN
     UPDATE students SET academic_status = 'ACTIVE' WHERE student_id = '202417102';
 END $$;
 
--- Câu 18 | Loại: NC - Transaction [Nhóm B] | Yêu cầu: Thực hiện giao dịch cập nhật điểm nháp rồi hủy bỏ, đồng thời minh họa hủy giao dịch khi điểm nhập vào vượt quá thang điểm 10.
+-- Câu 18 | Loại: NC - Transaction [Nhóm B] | Yêu cầu: Thực hiện giao dịch cập nhật điểm nháp, tạo điểm lưu SAVEPOINT, cập nhật thử lần hai rồi hoàn tác về điểm lưu và hủy toàn bộ giao dịch để khôi phục dữ liệu gốc.
+BEGIN;
+UPDATE grades SET final_score = 8.5 WHERE registration_id = 13;
+COMMIT;
+SELECT registration_id, midterm_score, final_score, total_score FROM grades WHERE registration_id = 13;
+
 BEGIN;
 UPDATE grades SET final_score = 9.0 WHERE registration_id = 13;
+SAVEPOINT after_first_update;
+UPDATE grades SET final_score = 7.5 WHERE registration_id = 13;
+ROLLBACK TO SAVEPOINT after_first_update;
 SELECT registration_id, midterm_score, final_score, total_score FROM grades WHERE registration_id = 13;
 ROLLBACK;
 
-DO $$
-DECLARE
-    v_score NUMERIC := 11.5;
-BEGIN
-    IF v_score < 0 OR v_score > 10 THEN
-        RAISE EXCEPTION 'Transaction aborted: score (%) out of valid range [0, 10]', v_score;
-    END IF;
-    UPDATE grades SET final_score = v_score WHERE registration_id = 13;
-EXCEPTION WHEN OTHERS THEN
-    RAISE NOTICE 'Rolled back cleanly: %', SQLERRM;
-END $$;
-
 SELECT registration_id, midterm_score, final_score, total_score FROM grades WHERE registration_id = 13;
+UPDATE grades SET final_score = NULL WHERE registration_id = 13;
 
 -- Câu 19 | Loại: NC - Role/Permission [Nhóm B] | Yêu cầu: Tạo vai trò giảng viên chấm điểm, cấp quyền xem bảng điểm và cập nhật điểm thành phần, tạm cấp rồi thu hồi quyền xóa điểm và kiểm tra lại quyền.
 DO $$
@@ -280,7 +288,7 @@ ORDER  BY column_name, privilege_type;
 
 -- Câu 20 | Loại: NC - Backup/Restore [Nhóm B] | Yêu cầu: Sao lưu bảng danh mục khoa viện không có khóa ngoại sang tệp, khôi phục sang cơ sở dữ liệu kiểm tra và đối chiếu số dòng.
 -- Lệnh chạy trên Terminal (PowerShell / cmd):
---   pg_dump -U postgres -d academic_mgmt -t faculties -f faculties_backup.sql
+--   pg_dump -U postgres -t faculties -f faculties_backup.sql academic_mgmt
 --   psql -U postgres -d kiemtra -f faculties_backup.sql
 --   psql -U postgres -d kiemtra -c "SELECT COUNT(*) AS faculties_restored FROM faculties;"
 SELECT COUNT(*) AS faculties_source_count FROM faculties;

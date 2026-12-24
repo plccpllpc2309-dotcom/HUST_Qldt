@@ -275,7 +275,7 @@ The \texttt{academic\_mgmt} database consists of \textbf{18 tables} (meeting the
 \subsection*{3.3. Data Scale and Security Mechanisms}
 \addcontentsline{toc}{subsection}{3.3. Data Scale and Security Mechanisms}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
-\item \textbf{Data Scale (\texttt{04\_seed\_data.sql})}: Generated using \texttt{setseed(0.42)} + \texttt{generate\_series}, totaling \textbf{180 students} (\texttt{15} sample + \texttt{165} bulk), \textbf{20 lecturers} (\texttt{7} sample + \texttt{13} bulk), \textbf{24 courses}, \textbf{5 semesters} (\texttt{20241}, \texttt{20242}, \texttt{20251}, \texttt{20252}, \texttt{20261}), \textbf{109 class sections}, \textbf{1,637 registrations}, \textbf{1,637 grade records}, \textbf{833 tuition invoices}, \textbf{\textasciitilde{}667 payment receipts}, and \textbf{> 4,200 audit log rows} --- far exceeding the 1,000-row minimum for main tables.
+\item \textbf{Data Scale (\texttt{04\_seed\_data.sql})}: Generated using \texttt{setseed(0.42)} + \texttt{generate\_series}, totaling \textbf{180 students} (\texttt{15} sample + \texttt{165} bulk), \textbf{20 lecturers} (\texttt{7} sample + \texttt{13} bulk), \textbf{24 courses}, \textbf{5 semesters} (\texttt{20241}, \texttt{20242}, \texttt{20251}, \texttt{20252}, \texttt{20261}), \textbf{109 class sections}, \textbf{1,637 registrations}, \textbf{1,637 grade records}, \textbf{833 tuition invoices}, \textbf{1,381 payment receipts}, and \textbf{5,355 audit log rows} --- far exceeding the 1,000-row minimum for main tables.
 \item \textbf{Security, Role-Based Access \& Row-Level Security (\texttt{05\_roles\_security.sql})}: The bootstrap account \texttt{app\_user} follows least privilege (read-only public lookups and \texttt{SECURITY DEFINER} functions such as \texttt{fn\_authenticate\_user}, \texttt{fn\_demo\_*}; direct queries on \texttt{students}, \texttt{user\_accounts}, \texttt{grades}, \texttt{tuitions}, \texttt{payments}, \texttt{audit\_logs} fail immediately with \texttt{SQLState 42501}). After login, Java switches to the role-specific PostgreSQL account (\texttt{db\_student}, \texttt{db\_lecturer}, \texttt{db\_academic}, \texttt{db\_faculty}, \texttt{db\_finance}, \texttt{db\_admin}), combined with column-level privileges (hiding \texttt{user\_accounts.password\_hash}) and \textbf{Row-Level Security (\texttt{CREATE POLICY})} on 6 sensitive tables to isolate student/lecturer data. All Java queries use parameterized \texttt{PreparedStatement} (\texttt{?}).
 \end{itemize}
 
@@ -346,7 +346,7 @@ ORDER  BY cu.recommended_term, c.course_id;
 \item \textbf{Requirement}: List courses that have prerequisite requirements, showing both the course name and its prerequisite course name.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-SELECT cp.course_id, c1.course_name AS mon_hoc, cp.prereq_course_id, c2.course_name AS mon_tien_quyet
+SELECT cp.course_id, c1.course_name AS course_name, cp.prereq_course_id, c2.course_name AS prereq_course_name
 FROM   course_prerequisites cp
 JOIN   courses c1 ON c1.course_id = cp.course_id
 JOIN   courses c2 ON c2.course_id = cp.prereq_course_id
@@ -359,10 +359,10 @@ ORDER  BY cp.course_id, cp.prereq_course_id;
 \item \textbf{Requirement}: Summarize the number of rooms, total capacity, and maximum capacity per building, ordered by total capacity descending.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-SELECT building, COUNT(*) AS so_phong, SUM(capacity) AS tong_suc_chua, MAX(capacity) AS suc_chua_lon_nhat
+SELECT building, COUNT(*) AS room_count, SUM(capacity) AS total_capacity, MAX(capacity) AS max_capacity
 FROM   rooms
 GROUP  BY building
-ORDER  BY tong_suc_chua DESC;
+ORDER  BY total_capacity DESC;
 \end{lstlisting}
 \screenshotbox{BuiDucSon/Photo/4.png}{Query 4}
 
@@ -371,7 +371,7 @@ ORDER  BY tong_suc_chua DESC;
 \item \textbf{Requirement}: Count the number of class sections and total capacity grouped by semester and section status.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-SELECT cs.semester_id, cs.status, COUNT(*) AS so_lop, SUM(cs.max_capacity) AS tong_chi_tieu
+SELECT cs.semester_id, cs.status, COUNT(*) AS section_count, SUM(cs.max_capacity) AS total_capacity
 FROM   class_sections cs
 GROUP  BY cs.semester_id, cs.status
 ORDER  BY cs.semester_id DESC, cs.status;
@@ -383,12 +383,12 @@ ORDER  BY cs.semester_id DESC, cs.status;
 \item \textbf{Requirement}: List rooms used by 3 or more class sections across the entire system.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-SELECT r.room_id, r.building, r.capacity, COUNT(cs.section_id) AS so_lop_su_dung
+SELECT r.room_id, r.building, r.capacity, COUNT(cs.section_id) AS section_count
 FROM   rooms r
 JOIN   class_sections cs ON cs.room_id = r.room_id
 GROUP  BY r.room_id, r.building, r.capacity
 HAVING COUNT(cs.section_id) >= 3
-ORDER  BY so_lop_su_dung DESC, r.room_id;
+ORDER  BY section_count DESC, r.room_id;
 \end{lstlisting}
 \screenshotbox{BuiDucSon/Photo/6.png}{Query 6}
 
@@ -398,7 +398,7 @@ ORDER  BY so_lop_su_dung DESC, r.room_id;
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
 SELECT cs.section_id, cs.section_code, cs.course_id, c.course_name,
-       sc.day_of_week, sc.start_period, sc.end_period, cs.room_id, u.full_name AS giang_vien
+       sc.day_of_week, sc.start_period, sc.end_period, cs.room_id, u.full_name AS lecturer_name
 FROM   class_sections cs
 JOIN   courses c          ON c.course_id   = cs.course_id
 JOIN   schedules sc       ON sc.section_id = cs.section_id
@@ -460,18 +460,20 @@ ORDER  BY capacity DESC, room_id;
 \begin{lstlisting}[style=pgsql]
 WITH section_fill AS (
     SELECT cs.section_id, cs.section_code, cs.course_id, cs.max_capacity,
-           COUNT(r.registration_id) FILTER (WHERE r.status = 'REGISTERED') AS enrolled
+           COUNT(r.registration_id) AS enrolled
     FROM   class_sections cs
-    LEFT JOIN registrations r ON r.section_id = cs.section_id
+    LEFT JOIN registrations r
+           ON r.section_id = cs.section_id
+          AND r.status = 'REGISTERED'
     WHERE  cs.semester_id = '20261' AND cs.status = 'OPEN'
     GROUP  BY cs.section_id, cs.section_code, cs.course_id, cs.max_capacity
 )
 SELECT section_id, section_code, course_id, enrolled, max_capacity,
-       (max_capacity - enrolled) AS cho_trong,
-       ROUND(enrolled * 100.0 / max_capacity, 1) AS ty_le_lap_day
+       (max_capacity - enrolled) AS available_slots,
+       ROUND(enrolled * 100.0 / max_capacity, 1) AS fill_rate_pct
 FROM   section_fill
 WHERE  enrolled < max_capacity
-ORDER  BY ty_le_lap_day DESC, section_id;
+ORDER  BY fill_rate_pct DESC, section_id;
 \end{lstlisting}
 \screenshotbox{BuiDucSon/Photo/12.png}{Query 12}
 
@@ -480,17 +482,18 @@ ORDER  BY ty_le_lap_day DESC, section_id;
 \item \textbf{Requirement}: Create a view summarizing the number of courses and total mandatory/elective credits per program, then query it.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
+DROP VIEW IF EXISTS vw_son_curriculum_summary;
 CREATE OR REPLACE VIEW vw_son_curriculum_summary AS
 SELECT p.program_code, p.program_name,
-       COUNT(cu.course_id) AS so_mon,
-       COALESCE(SUM(CASE WHEN cu.is_mandatory THEN c.credits ELSE 0 END), 0) AS tin_chi_bat_buoc,
-       COALESCE(SUM(CASE WHEN NOT cu.is_mandatory THEN c.credits ELSE 0 END), 0) AS tin_chi_tu_chon
+       cu.is_mandatory,
+       COUNT(cu.course_id) AS course_count,
+       SUM(c.credits) AS total_credits
 FROM   programs p
-LEFT JOIN curricula cu ON cu.program_id = p.program_id
-LEFT JOIN courses c    ON c.course_id   = cu.course_id
-GROUP  BY p.program_code, p.program_name;
+JOIN   curricula cu ON cu.program_id = p.program_id
+JOIN   courses c    ON c.course_id   = cu.course_id
+GROUP  BY p.program_code, p.program_name, cu.is_mandatory;
 
-SELECT * FROM vw_son_curriculum_summary ORDER BY program_code;
+SELECT * FROM vw_son_curriculum_summary ORDER BY program_code, is_mandatory DESC;
 \end{lstlisting}
 \screenshotbox{BuiDucSon/Photo/13.png}{Query 13}
 
@@ -499,7 +502,8 @@ SELECT * FROM vw_son_curriculum_summary ORDER BY program_code;
 \item \textbf{Requirement}: Create an index to optimize schedule lookups by day and periods, verify the index definition, and inspect the execution plan.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-CREATE INDEX IF NOT EXISTS idx_son_schedules_day_period
+DROP INDEX IF EXISTS idx_son_schedules_day_period;
+CREATE INDEX idx_son_schedules_day_period
     ON schedules (day_of_week, start_period, end_period);
 
 SELECT indexname, indexdef
@@ -537,7 +541,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-SELECT fn_son_count_open_sections_by_course('IT3292', '20261') AS so_lop_it3292_mo;
+SELECT fn_son_count_open_sections_by_course('IT3292', '20261') AS open_it3292_sections;
 \end{lstlisting}
 \screenshotbox{BuiDucSon/Photo/15.png}{Query 15}
 
@@ -607,27 +611,24 @@ END $$;
 
 \queryhead{Query 18}{Advanced - Transaction [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
-\item \textbf{Requirement}: Execute a transaction inserting a new room and rolling it back, and demonstrate aborting when room capacity is below the minimum threshold.
+\item \textbf{Requirement}: Execute a committed transaction inserting a temporary room (\texttt{BEGIN}/\texttt{COMMIT}), then a second transaction updating its capacity with a \texttt{SAVEPOINT}, \texttt{ROLLBACK TO SAVEPOINT}, and full \texttt{ROLLBACK}, and finally delete the test room to preserve the baseline dataset.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
 BEGIN;
 INSERT INTO rooms (room_id, building, capacity) VALUES ('C7-999', 'C7', 35);
-SELECT room_id, capacity FROM rooms WHERE room_id = 'C7-999';
+COMMIT;
+SELECT room_id, building, capacity FROM rooms WHERE room_id = 'C7-999';
+
+BEGIN;
+UPDATE rooms SET capacity = 50 WHERE room_id = 'C7-999';
+SAVEPOINT after_update_room;
+UPDATE rooms SET capacity = 60 WHERE room_id = 'C7-999';
+ROLLBACK TO SAVEPOINT after_update_room;
+SELECT room_id, building, capacity FROM rooms WHERE room_id = 'C7-999';
 ROLLBACK;
 
-DO $$
-DECLARE
-    v_cap INT := 5;
-BEGIN
-    IF v_cap < 15 THEN
-        RAISE EXCEPTION 'Transaction aborted: room capacity (%) below minimum 15', v_cap;
-    END IF;
-    INSERT INTO rooms (room_id, building, capacity) VALUES ('C7-999', 'C7', v_cap);
-EXCEPTION WHEN OTHERS THEN
-    RAISE NOTICE 'Rolled back cleanly: %', SQLERRM;
-END $$;
-
-SELECT room_id FROM rooms WHERE room_id = 'C7-999';
+SELECT room_id, building, capacity FROM rooms WHERE room_id = 'C7-999';
+DELETE FROM rooms WHERE room_id = 'C7-999';
 \end{lstlisting}
 \screenshotbox{BuiDucSon/Photo/18-1.png}{Query 18 (Image 1/3)}
 \screenshotbox{BuiDucSon/Photo/18-2.png}{Query 18 (Image 2/3)}
@@ -662,7 +663,7 @@ ORDER  BY table_name, privilege_type;
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
 -- Terminal commands (PowerShell / cmd):
---   pg_dump -U postgres -d academic_mgmt -t rooms -f rooms_backup.sql
+--   pg_dump -U postgres -t rooms -f rooms_backup.sql academic_mgmt
 --   psql -U postgres -d kiemtra -f rooms_backup.sql
 --   psql -U postgres -d kiemtra -c "SELECT COUNT(*) AS rooms_restored FROM rooms;"
 SELECT COUNT(*) AS rooms_source_count FROM rooms;
@@ -694,7 +695,7 @@ ORDER  BY s.student_id;
 \item \textbf{Requirement}: Count the number of students enrolled in each training program and cohort.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-SELECT p.program_code, p.program_name, s.cohort, COUNT(*) AS so_sinh_vien
+SELECT p.program_code, p.program_name, s.cohort, COUNT(*) AS student_count
 FROM   students s
 JOIN   programs p ON p.program_id = s.program_id
 GROUP  BY p.program_code, p.program_name, s.cohort
@@ -721,13 +722,14 @@ LIMIT  30;
 
 \queryhead{Query 4}{Basic (SELECT)}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
-\item \textbf{Requirement}: Calculate the average 10-point total score and count of A/A+ grades per course with locked grades in semester 20241.
+\item \textbf{Requirement}: Compute the average, highest, and lowest 10-point total scores per course for locked grades in semester 20241.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
 SELECT cs.course_id, c.course_name,
-       COUNT(*) AS so_sv_co_diem,
-       ROUND(AVG(g.total_score), 2) AS diem_tb,
-       COUNT(*) FILTER (WHERE g.letter_grade IN ('A', 'A+')) AS so_diem_a
+       COUNT(*) AS graded_students,
+       ROUND(AVG(g.total_score), 2) AS avg_score,
+       MAX(g.total_score) AS max_score,
+       MIN(g.total_score) AS min_score
 FROM   grades g
 JOIN   registrations r   ON r.registration_id = g.registration_id
 JOIN   class_sections cs ON cs.section_id     = r.section_id
@@ -735,7 +737,7 @@ JOIN   courses c         ON c.course_id       = cs.course_id
 WHERE  cs.semester_id = '20241'
   AND  g.status = 'LOCKED'
 GROUP  BY cs.course_id, c.course_name
-ORDER  BY diem_tb DESC;
+ORDER  BY avg_score DESC;
 \end{lstlisting}
 \screenshotbox{PhamDucGiaBao/Photo/query_04.png}{Query 4}
 
@@ -744,14 +746,14 @@ ORDER  BY diem_tb DESC;
 \item \textbf{Requirement}: List all lecturers assigned to teach 2 or more class sections.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-SELECT l.lecturer_id, u.full_name, l.title, f.faculty_code, COUNT(cs.section_id) AS so_lop_day
+SELECT l.lecturer_id, u.full_name, l.title, f.faculty_code, COUNT(cs.section_id) AS teaching_sections
 FROM   lecturers l
 JOIN   user_accounts u   ON u.user_id    = l.user_id
 JOIN   faculties f       ON f.faculty_id = l.faculty_id
 JOIN   class_sections cs ON cs.lecturer_id = l.lecturer_id
 GROUP  BY l.lecturer_id, u.full_name, l.title, f.faculty_code
 HAVING COUNT(cs.section_id) >= 2
-ORDER  BY so_lop_day DESC, l.lecturer_id;
+ORDER  BY teaching_sections DESC, l.lecturer_id;
 \end{lstlisting}
 \screenshotbox{PhamDucGiaBao/Photo/query_05.png}{Query 5}
 
@@ -778,7 +780,7 @@ LIMIT  10;
 \item \textbf{Requirement}: Summarize total registered credits per student in semester 20261, showing only students taking 3 or more credits.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-SELECT r.student_id, u.full_name, SUM(c.credits) AS tong_tin_chi, COUNT(*) AS so_mon
+SELECT r.student_id, u.full_name, SUM(c.credits) AS total_credits, COUNT(*) AS course_count
 FROM   registrations r
 JOIN   class_sections cs ON cs.section_id = r.section_id
 JOIN   courses c         ON c.course_id   = cs.course_id
@@ -788,7 +790,7 @@ WHERE  cs.semester_id = '20261'
   AND  r.status = 'REGISTERED'
 GROUP  BY r.student_id, u.full_name
 HAVING SUM(c.credits) >= 3
-ORDER  BY tong_tin_chi DESC, r.student_id
+ORDER  BY total_credits DESC, r.student_id
 LIMIT  30;
 \end{lstlisting}
 \screenshotbox{PhamDucGiaBao/Photo/query_07.png}{Query 7}
@@ -852,8 +854,8 @@ LIMIT  30;
 \begin{lstlisting}[style=pgsql]
 WITH gpa_20241 AS (
     SELECT r.student_id,
-           SUM(c.credits) AS tong_tin_chi,
-           ROUND(SUM(g.grade_point * c.credits) / NULLIF(SUM(c.credits), 0), 2) AS gpa
+           SUM(c.credits) AS total_credits,
+           ROUND(SUM(g.grade_point * c.credits) / SUM(c.credits), 2) AS gpa
     FROM   registrations r
     JOIN   class_sections cs ON cs.section_id     = r.section_id
     JOIN   courses c         ON c.course_id       = cs.course_id
@@ -863,8 +865,9 @@ WITH gpa_20241 AS (
       AND  g.status = 'LOCKED'
       AND  g.grade_point IS NOT NULL
     GROUP  BY r.student_id
+    HAVING SUM(c.credits) > 0
 )
-SELECT t.student_id, u.full_name, t.tong_tin_chi, t.gpa
+SELECT t.student_id, u.full_name, t.total_credits, t.gpa
 FROM   gpa_20241 t
 JOIN   students s      ON s.student_id = t.student_id
 JOIN   user_accounts u ON u.user_id    = s.user_id
@@ -879,21 +882,25 @@ LIMIT  15;
 \item \textbf{Requirement}: Create a view calculating total failed credits (locked F grades) per student, then query students with debt credits.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
+DROP VIEW IF EXISTS vw_bao_student_debt_credits;
 CREATE OR REPLACE VIEW vw_bao_student_debt_credits AS
 SELECT s.student_id,
        u.full_name,
        p.program_code,
-       COALESCE(SUM(c.credits), 0)::INT AS tin_chi_no
+       SUM(c.credits) AS failed_credits
 FROM   students s
-JOIN   user_accounts u      ON u.user_id    = s.user_id
-JOIN   programs p           ON p.program_id = s.program_id
-LEFT JOIN registrations r   ON r.student_id = s.student_id AND r.status = 'REGISTERED'
-LEFT JOIN grades g          ON g.registration_id = r.registration_id AND g.status = 'LOCKED' AND g.letter_grade = 'F'
-LEFT JOIN class_sections cs ON cs.section_id = r.section_id AND g.grade_id IS NOT NULL
-LEFT JOIN courses c         ON c.course_id   = cs.course_id
+JOIN   user_accounts u   ON u.user_id         = s.user_id
+JOIN   programs p        ON p.program_id      = s.program_id
+JOIN   registrations r   ON r.student_id      = s.student_id
+JOIN   grades g          ON g.registration_id = r.registration_id
+JOIN   class_sections cs ON cs.section_id     = r.section_id
+JOIN   courses c         ON c.course_id       = cs.course_id
+WHERE  r.status = 'REGISTERED'
+  AND  g.status = 'LOCKED'
+  AND  g.letter_grade = 'F'
 GROUP  BY s.student_id, u.full_name, p.program_code;
 
-SELECT * FROM vw_bao_student_debt_credits WHERE tin_chi_no > 0 ORDER BY tin_chi_no DESC, student_id LIMIT 20;
+SELECT * FROM vw_bao_student_debt_credits ORDER BY failed_credits DESC, student_id LIMIT 20;
 \end{lstlisting}
 \screenshotbox{PhamDucGiaBao/Photo/query_13.png}{Query 13}
 
@@ -902,7 +909,8 @@ SELECT * FROM vw_bao_student_debt_credits WHERE tin_chi_no > 0 ORDER BY tin_chi_
 \item \textbf{Requirement}: Create a partial index supporting letter grade statistics on locked grade records, verify the index, and inspect the execution plan.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-CREATE INDEX IF NOT EXISTS idx_bao_grades_locked_letter
+DROP INDEX IF EXISTS idx_bao_grades_locked_letter;
+CREATE INDEX idx_bao_grades_locked_letter
     ON grades (letter_grade)
     WHERE status = 'LOCKED';
 
@@ -928,11 +936,14 @@ BEGIN
     SELECT cpa INTO v_cpa
     FROM   vw_student_cpa
     WHERE  student_id = p_student_id;
-    RETURN COALESCE(v_cpa, 0.00);
+    IF v_cpa IS NULL THEN
+        RETURN 0.00;
+    END IF;
+    RETURN v_cpa;
 END;
 $$ LANGUAGE plpgsql;
 
-SELECT s.student_id, fn_bao_get_student_cpa(s.student_id) AS cpa_hien_tai
+SELECT s.student_id, fn_bao_get_student_cpa(s.student_id) AS current_cpa
 FROM   students s
 WHERE  s.student_id IN ('202417193', '202417101', '202417102', '202410002')
 ORDER  BY s.student_id;
@@ -978,12 +989,14 @@ RETURNS TRIGGER AS $$
 DECLARE
     v_status VARCHAR(20);
 BEGIN
-    SELECT academic_status INTO v_status
-    FROM   students
-    WHERE  student_id = NEW.student_id;
+    IF NEW.status = 'REGISTERED' THEN
+        SELECT academic_status INTO v_status
+        FROM   students
+        WHERE  student_id = NEW.student_id;
 
-    IF v_status = 'DISMISSED' THEN
-        RAISE EXCEPTION 'Student % is DISMISSED and cannot register for classes', NEW.student_id;
+        IF v_status = 'DISMISSED' THEN
+            RAISE EXCEPTION 'Student % is DISMISSED and cannot register for classes', NEW.student_id;
+        END IF;
     END IF;
     RETURN NEW;
 END;
@@ -993,7 +1006,6 @@ DROP TRIGGER IF EXISTS trg_bao_prevent_dismissed_reg ON registrations;
 CREATE TRIGGER trg_bao_prevent_dismissed_reg
 BEFORE INSERT ON registrations
 FOR EACH ROW
-WHEN (NEW.status = 'REGISTERED')
 EXECUTE FUNCTION fn_bao_check_student_active_reg();
 
 DO $$
@@ -1011,27 +1023,24 @@ END $$;
 
 \queryhead{Query 18}{Advanced - Transaction [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
-\item \textbf{Requirement}: Execute a transaction updating a draft score and rolling it back, and demonstrate aborting when an entered score exceeds 10.
+\item \textbf{Requirement}: Execute a committed transaction updating a draft final score (\texttt{BEGIN}/\texttt{COMMIT}), then a second transaction applying two updates with a \texttt{SAVEPOINT}, \texttt{ROLLBACK TO SAVEPOINT}, and full \texttt{ROLLBACK}, and finally restore \texttt{final\_score = NULL} to preserve the baseline dataset.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
 BEGIN;
+UPDATE grades SET final_score = 8.5 WHERE registration_id = 13;
+COMMIT;
+SELECT registration_id, midterm_score, final_score, total_score FROM grades WHERE registration_id = 13;
+
+BEGIN;
 UPDATE grades SET final_score = 9.0 WHERE registration_id = 13;
+SAVEPOINT after_first_update;
+UPDATE grades SET final_score = 7.5 WHERE registration_id = 13;
+ROLLBACK TO SAVEPOINT after_first_update;
 SELECT registration_id, midterm_score, final_score, total_score FROM grades WHERE registration_id = 13;
 ROLLBACK;
 
-DO $$
-DECLARE
-    v_score NUMERIC := 11.5;
-BEGIN
-    IF v_score < 0 OR v_score > 10 THEN
-        RAISE EXCEPTION 'Transaction aborted: score (%) out of valid range [0, 10]', v_score;
-    END IF;
-    UPDATE grades SET final_score = v_score WHERE registration_id = 13;
-EXCEPTION WHEN OTHERS THEN
-    RAISE NOTICE 'Rolled back cleanly: %', SQLERRM;
-END $$;
-
 SELECT registration_id, midterm_score, final_score, total_score FROM grades WHERE registration_id = 13;
+UPDATE grades SET final_score = NULL WHERE registration_id = 13;
 \end{lstlisting}
 \screenshotbox{PhamDucGiaBao/Photo/query_18.png}{Query 18}
 
@@ -1070,7 +1079,7 @@ ORDER  BY column_name, privilege_type;
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
 -- Terminal commands (PowerShell / cmd):
---   pg_dump -U postgres -d academic_mgmt -t faculties -f faculties_backup.sql
+--   pg_dump -U postgres -t faculties -f faculties_backup.sql academic_mgmt
 --   psql -U postgres -d kiemtra -f faculties_backup.sql
 --   psql -U postgres -d kiemtra -c "SELECT COUNT(*) AS faculties_restored FROM faculties;"
 SELECT COUNT(*) AS faculties_source_count FROM faculties;
@@ -1087,13 +1096,13 @@ SELECT COUNT(*) AS faculties_source_count FROM faculties;
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
 SELECT t.tuition_id, t.student_id, u.full_name, t.total_credits,
-       t.total_amount, t.paid_amount, (t.total_amount - t.paid_amount) AS con_no, t.status
+       t.total_amount, t.paid_amount, (t.total_amount - t.paid_amount) AS remaining_debt, t.status
 FROM   tuitions t
 JOIN   students s      ON s.student_id = t.student_id
 JOIN   user_accounts u ON u.user_id    = s.user_id
 WHERE  t.semester_id = '20251'
   AND  t.status IN ('UNPAID', 'PARTIAL')
-ORDER  BY con_no DESC, t.student_id;
+ORDER  BY remaining_debt DESC, t.student_id;
 \end{lstlisting}
 \screenshotbox{PhamLeCong/query_1.png}{Query 1}
 
@@ -1103,10 +1112,10 @@ ORDER  BY con_no DESC, t.student_id;
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
 SELECT t.semester_id,
-       COUNT(*) AS so_hoa_don,
-       SUM(t.total_amount) AS tong_phai_thu,
-       SUM(t.paid_amount)  AS tong_da_thu,
-       SUM(t.total_amount - t.paid_amount) AS tong_con_no
+       COUNT(*) AS invoice_count,
+       SUM(t.total_amount) AS total_billed,
+       SUM(t.paid_amount)  AS total_paid,
+       SUM(t.total_amount - t.paid_amount) AS total_debt
 FROM   tuitions t
 GROUP  BY t.semester_id
 ORDER  BY t.semester_id DESC;
@@ -1118,10 +1127,10 @@ ORDER  BY t.semester_id DESC;
 \item \textbf{Requirement}: Summarize transaction count, total amount, and average payment amount by payment method.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-SELECT p.payment_method, COUNT(*) AS so_giao_dich, SUM(p.amount) AS tong_tien, ROUND(AVG(p.amount), 0) AS tb_giao_dich
+SELECT p.payment_method, COUNT(*) AS payment_count, SUM(p.amount) AS total_amount, ROUND(AVG(p.amount), 0) AS avg_payment
 FROM   payments p
 GROUP  BY p.payment_method
-ORDER  BY tong_tien DESC;
+ORDER  BY total_amount DESC;
 \end{lstlisting}
 \screenshotbox{PhamLeCong/query_3.png}{Query 3}
 
@@ -1131,7 +1140,7 @@ ORDER  BY tong_tien DESC;
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
 SELECT semester_id, semester_name, start_date, end_date,
-       (end_date - start_date) AS so_ngay,
+       (end_date - start_date) AS duration_days,
        tuition_per_credit, is_current
 FROM   semesters
 ORDER  BY semester_id DESC;
@@ -1143,11 +1152,11 @@ ORDER  BY semester_id DESC;
 \item \textbf{Requirement}: Count the number of active user accounts grouped by role.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-SELECT r.role_name, COUNT(u.user_id) AS so_tai_khoan
+SELECT r.role_name, COUNT(u.user_id) AS account_count
 FROM   roles r
 LEFT JOIN user_accounts u ON u.role_id = r.role_id AND u.is_active = TRUE
 GROUP  BY r.role_name
-ORDER  BY so_tai_khoan DESC, r.role_name;
+ORDER  BY account_count DESC, r.role_name;
 \end{lstlisting}
 \screenshotbox{PhamLeCong/query_5.png}{Query 5}
 
@@ -1156,11 +1165,11 @@ ORDER  BY so_tai_khoan DESC, r.role_name;
 \item \textbf{Requirement}: Count audit log records by table name and action type, keeping only groups with 10 or more records.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-SELECT table_name, action, COUNT(*) AS so_ban_ghi
+SELECT table_name, action, COUNT(*) AS log_count
 FROM   audit_logs
 GROUP  BY table_name, action
 HAVING COUNT(*) >= 10
-ORDER  BY so_ban_ghi DESC;
+ORDER  BY log_count DESC;
 \end{lstlisting}
 \screenshotbox{PhamLeCong/query_6.png}{Query 6}
 
@@ -1169,8 +1178,8 @@ ORDER  BY so_ban_ghi DESC;
 \item \textbf{Requirement}: Display the 20 largest tuition payment transactions along with student name, semester, and recording staff member.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-SELECT p.payment_id, t.semester_id, t.student_id, u_sv.full_name AS sinh_vien,
-       p.amount, p.payment_method, p.paid_at, u_staff.full_name AS nguoi_thu
+SELECT p.payment_id, t.semester_id, t.student_id, u_sv.full_name AS student_name,
+       p.amount, p.payment_method, p.paid_at, u_staff.full_name AS recorded_by_name
 FROM   payments p
 JOIN   tuitions t            ON t.tuition_id = p.tuition_id
 JOIN   students s            ON s.student_id = t.student_id
@@ -1187,7 +1196,7 @@ LIMIT  20;
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
 INSERT INTO user_accounts (username, password_hash, full_name, email, role_id, is_active)
-VALUES ('staff_temp', encode(sha256('123456'::bytea), 'hex'), 'Nguyen Van Tam', 'tam.nv@hust.edu.vn', 5, TRUE);
+VALUES ('staff_temp', '123456', 'Nguyen Van Tam', 'tam.nv@hust.edu.vn', 5, TRUE);
 \end{lstlisting}
 \screenshotbox{PhamLeCong/query_8.png}{Query 8}
 
@@ -1237,18 +1246,18 @@ LIMIT  20;
 \begin{lstlisting}[style=pgsql]
 WITH debt_by_student AS (
     SELECT t.student_id,
-           SUM(t.total_amount) AS tong_phai_dong,
-           SUM(t.paid_amount)  AS tong_da_dong,
-           SUM(t.total_amount - t.paid_amount) AS tong_no
+           SUM(t.total_amount) AS billed,
+           SUM(t.paid_amount)  AS paid,
+           SUM(t.total_amount - t.paid_amount) AS remaining_debt
     FROM   tuitions t
     GROUP  BY t.student_id
 )
-SELECT d.student_id, u.full_name, d.tong_phai_dong, d.tong_da_dong, d.tong_no
+SELECT d.student_id, u.full_name, d.billed, d.paid, d.remaining_debt
 FROM   debt_by_student d
 JOIN   students s      ON s.student_id = d.student_id
 JOIN   user_accounts u ON u.user_id    = s.user_id
-WHERE  d.tong_no > 0
-ORDER  BY d.tong_no DESC, d.student_id
+WHERE  d.remaining_debt > 0
+ORDER  BY d.remaining_debt DESC, d.student_id
 LIMIT  20;
 \end{lstlisting}
 \screenshotbox{PhamLeCong/query_12.png}{Query 12}
@@ -1262,10 +1271,10 @@ CREATE OR REPLACE VIEW vw_cong_finance_by_program AS
 SELECT t.semester_id,
        p.program_code,
        p.program_name,
-       COUNT(*) AS so_sinh_vien,
-       SUM(t.total_amount) AS tong_phai_thu,
-       SUM(t.paid_amount)  AS tong_da_thu,
-       SUM(t.total_amount - t.paid_amount) AS tong_con_no
+       COUNT(*) AS student_count,
+       SUM(t.total_amount) AS total_billed,
+       SUM(t.paid_amount)  AS total_paid,
+       SUM(t.total_amount - t.paid_amount) AS total_debt
 FROM   tuitions t
 JOIN   students s ON s.student_id = t.student_id
 JOIN   programs p ON p.program_id = s.program_id
@@ -1280,7 +1289,8 @@ SELECT * FROM vw_cong_finance_by_program WHERE semester_id = '20241' ORDER BY pr
 \item \textbf{Requirement}: Create a partial index to speed up lookups of unpaid/partial tuition invoices by semester and student, verify it, and inspect the execution plan.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-CREATE INDEX IF NOT EXISTS idx_cong_tuitions_unpaid
+DROP INDEX IF EXISTS idx_cong_tuitions_unpaid;
+CREATE INDEX idx_cong_tuitions_unpaid
     ON tuitions (semester_id, student_id)
     WHERE status IN ('UNPAID', 'PARTIAL');
 
@@ -1305,14 +1315,17 @@ RETURNS BIGINT AS $$
 DECLARE
     v_debt BIGINT;
 BEGIN
-    SELECT COALESCE(SUM(total_amount - paid_amount), 0)::BIGINT INTO v_debt
+    SELECT SUM(total_amount - paid_amount) INTO v_debt
     FROM   tuitions
     WHERE  student_id = p_student_id;
+    IF v_debt IS NULL THEN
+        RETURN 0;
+    END IF;
     RETURN v_debt;
 END;
 $$ LANGUAGE plpgsql;
 
-SELECT student_id, fn_cong_student_total_debt(student_id) AS tong_no_vnd
+SELECT student_id, fn_cong_student_total_debt(student_id) AS total_debt_vnd
 FROM   students
 WHERE  student_id IN ('202417193', '202410001')
 ORDER  BY student_id;
@@ -1321,17 +1334,17 @@ ORDER  BY student_id;
 
 \queryhead{Query 16}{Advanced - Procedure [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
-\item \textbf{Requirement}: Write a procedure to extend a semester's registration end date by a specified number of days, test it, and restore the original value.
+\item \textbf{Requirement}: Write a procedure to extend a semester's end date by a given number of days, execute it to verify, then restore the original value.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
-CREATE OR REPLACE PROCEDURE sp_cong_extend_reg_window(
+CREATE OR REPLACE PROCEDURE sp_cong_extend_semester_end(
     p_semester_id VARCHAR,
     p_extra_days  INT
 )
 LANGUAGE plpgsql AS $$
 BEGIN
     UPDATE semesters
-    SET    reg_end = reg_end + (p_extra_days || ' days')::INTERVAL
+    SET    end_date = end_date + p_extra_days
     WHERE  semester_id = p_semester_id;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Semester % not found', p_semester_id;
@@ -1339,9 +1352,9 @@ BEGIN
 END;
 $$;
 
-CALL sp_cong_extend_reg_window('20261', 7);
-SELECT semester_id, reg_start, reg_end FROM semesters WHERE semester_id = '20261';
-CALL sp_cong_extend_reg_window('20261', -7);
+CALL sp_cong_extend_semester_end('20261', 7);
+SELECT semester_id, start_date, end_date FROM semesters WHERE semester_id = '20261';
+CALL sp_cong_extend_semester_end('20261', -7);
 \end{lstlisting}
 \screenshotbox{PhamLeCong/query_16.png}{Query 16}
 
@@ -1392,41 +1405,27 @@ END $$;
 
 \queryhead{Query 18}{Advanced - Transaction [Group B]}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
-\item \textbf{Requirement}: Execute a transaction inserting a test payment and rolling it back, and demonstrate aborting when the payment exceeds remaining debt.
+\item \textbf{Requirement}: Execute a committed transaction inserting a test payment (\texttt{BEGIN}/\texttt{COMMIT}), then a second transaction updating its note with a \texttt{SAVEPOINT}, \texttt{ROLLBACK TO SAVEPOINT}, and full \texttt{ROLLBACK}, and finally delete the test payment to preserve the baseline dataset.
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
 BEGIN;
 INSERT INTO payments (tuition_id, amount, payment_method, recorded_by, note)
-SELECT tuition_id, 500000, 'CASH', 4, 'Test rollback'
+SELECT tuition_id, 500000, 'CASH', 4, 'Test commit'
 FROM   tuitions
 WHERE  student_id = '202410001' AND semester_id = '20251';
-SELECT payment_id, amount, note FROM payments WHERE note = 'Test rollback';
+COMMIT;
+SELECT payment_id, amount, note FROM payments WHERE note = 'Test commit';
+
+BEGIN;
+UPDATE payments SET note = 'Test savepoint' WHERE note = 'Test commit';
+SAVEPOINT after_update_payment;
+UPDATE payments SET note = 'Aborted update' WHERE note = 'Test savepoint';
+ROLLBACK TO SAVEPOINT after_update_payment;
+SELECT payment_id, amount, note FROM payments WHERE note = 'Test savepoint';
 ROLLBACK;
 
-DO $$
-DECLARE
-    v_tid  INT;
-    v_debt BIGINT;
-    v_amt  BIGINT := 50000000;
-BEGIN
-    SELECT tuition_id, (total_amount - paid_amount)
-    INTO   v_tid, v_debt
-    FROM   tuitions
-    WHERE  student_id = '202410001' AND semester_id = '20251';
-
-    IF v_amt > v_debt THEN
-        RAISE EXCEPTION 'Transaction aborted: payment (%) exceeds remaining debt (%)', v_amt, v_debt;
-    END IF;
-
-    INSERT INTO payments (tuition_id, amount, payment_method, recorded_by, note)
-    VALUES (v_tid, v_amt, 'CASH', 4, 'Demo tx');
-EXCEPTION WHEN OTHERS THEN
-    RAISE NOTICE 'Rolled back cleanly: %', SQLERRM;
-END $$;
-
-SELECT student_id, semester_id, total_amount, paid_amount, status
-FROM   tuitions
-WHERE  student_id = '202410001' AND semester_id = '20251';
+SELECT payment_id, amount, note FROM payments WHERE note = 'Test commit';
+DELETE FROM payments WHERE note = 'Test commit';
 \end{lstlisting}
 \screenshotbox{PhamLeCong/query_18.png}{Query 18}
 
@@ -1459,7 +1458,7 @@ ORDER  BY table_name, privilege_type;
 \end{itemize}
 \begin{lstlisting}[style=pgsql]
 -- Terminal commands (PowerShell / cmd):
---   pg_dump -U postgres -d academic_mgmt -t semesters -f semesters_backup.sql
+--   pg_dump -U postgres -t semesters -f semesters_backup.sql academic_mgmt
 --   psql -U postgres -d kiemtra -f semesters_backup.sql
 --   psql -U postgres -d kiemtra -c "SELECT COUNT(*) AS semesters_restored FROM semesters;"
 SELECT COUNT(*) AS semesters_source_count FROM semesters;
@@ -1494,7 +1493,7 @@ All design, SQL, Java JDBC application, presentation slides, report content, and
 21 query screenshots --- Pham Le Cong (\texttt{202417102}) & \texttt{docs/PhotoAndVideo/PhamLeCong/query\_1.png} .. \texttt{query\_20\_2.png} (Section 5.3) & Ready \\
 Individual 20-query videos (3 members) & Submitted outside Git (\texttt{*.mp4} added to \texttt{.gitignore}): \texttt{202417193.mp4}, \texttt{202417101.mp4}, \texttt{202417102.mp4} & Pending \\
 Group Java JDBC Terminal demo video & Submitted outside Git (\texttt{*.mp4} added to \texttt{.gitignore}): \texttt{group\_java\_demo.mp4} & Pending \\
-Final PDF export \& Project Summary page count & Export report (\texttt{10--20} pages) and fill in \texttt{[...]} in \texttt{docs/Phieu\_Tong\_Hop\_Project.md} & Pending \\
+Final PDF export \& Project Summary page count & Export report (\texttt{10--20} pages) and fill in \texttt{[...]} in \texttt{docs/Project\_Summary\_Sheet.md} & Pending \\
 \end{longtable}
 \endgroup
 
