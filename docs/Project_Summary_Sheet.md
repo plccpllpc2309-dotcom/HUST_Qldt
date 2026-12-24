@@ -13,11 +13,11 @@
 
 | Item | Actual Value in Database | Reference Page in PDF Report |
 |---|---|---|
-| Total number of tables | **18 tables** (3NF normalized, no transitive dependencies) | Page [...] |
-| Row counts of main tables | `registrations`: **1,637 rows**<br>`grades`: **1,637 rows**<br>`tuitions`: **833 rows**<br>`payments`: **1,381 rows**<br>`students`: **180 rows** (`15` sample + `165` bulk) \| `courses`: **24** \| `class_sections`: **109** (`audit_logs`: **5,355 rows**) | Page [...] |
-| Constraints used | `PRIMARY KEY`, `FOREIGN KEY` (`ON UPDATE CASCADE` / `ON DELETE RESTRICT` & `CASCADE`), `UNIQUE`, `CHECK` (6+ expressions), `NOT NULL`, `DEFAULT`, Partial Unique Index | Page [...] |
-| Advanced DB components | **7 Views** (`5` `security_invoker`), **15 Functions** (`SECURITY DEFINER` gateway/showcase/RLS), **3 Stored Procedures** (`CALL`), **14 Triggers**, **12 Indexes**, **12 Roles & RLS Policies** | Page [...] |
-| Queries shown in Java Terminal | **5 showcase queries** (`DemoDao` via `fn_demo_*`) + **6-role login** (`db_student`..`db_admin` + RLS) + **`psql`-style SQL Console** (`\d`, `\l`, `\du`, `\dp`, `\df`, `\di`, `\run`) | Page [...] |
+| Total number of tables | **18 tables** (3NF normalized, no transitive dependencies) | Pages 4–5 |
+| Row counts of main tables | `registrations`: **1,637 rows**<br>`grades`: **1,637 rows**<br>`tuitions`: **833 rows**<br>`payments`: **1,381 rows**<br>`students`: **180 rows** (`15` sample + `165` bulk) \| `courses`: **24** \| `class_sections`: **109** (`audit_logs`: **5,355 rows**) | Page 5 |
+| Constraints used | `PRIMARY KEY`, `FOREIGN KEY` (`ON UPDATE CASCADE` / `ON DELETE RESTRICT` & `CASCADE`), `UNIQUE`, `CHECK` (6+ expressions), `NOT NULL`, `DEFAULT`, Partial Unique Index | Pages 4–5 |
+| Advanced DB components | **7 Views** (`5` `security_invoker`), **15 Functions** (`SECURITY DEFINER` gateway/showcase/RLS), **3 Stored Procedures** (`CALL`), **14 Triggers**, **12 Indexes**, **12 Roles & RLS Policies** | Pages 1–5 |
+| Queries shown in Java Terminal | **5 showcase queries** (`DemoDao` via `fn_demo_*`) + **6-role login** (`db_student`..`db_admin` + RLS) + **`psql`-style SQL Console** (`\d`, `\l`, `\du`, `\dp`, `\df`, `\di`, `\run`) | Pages 1–3, 5 |
 
 ---
 
@@ -25,8 +25,8 @@
 
 | Member (Student ID) | Total Basic (CB) | Basic `SELECT` | Subquery (A) | CTE (A) | View (A) | Index (A) | Function (B) | Procedure (B) | Trigger (B) | Transaction (B) | Role/Permission (B) | Backup/Restore (B) | Pages in Report |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Bui Duc Son** (`202417193`) | **10** | **7** (Q1–Q7) | ☑ Q11 | ☑ Q12 | ☑ Q13 | ☑ Q14 | ☑ Q15 | ☑ Q16 | ☑ Q17 | ☑ Q18 | ☑ Q19 | ☑ Q20 (`rooms`) | Page [...] |
-| **Pham Duc Gia Bao** (`202417101`) | **10** | **7** (Q1–Q7) | ☑ Q11 | ☑ Q12 | ☑ Q13 | ☑ Q14 | ☑ Q15 | ☑ Q16 | ☑ Q17 | ☑ Q18 | ☑ Q19 | ☑ Q20 (`faculties`) | Page [...] |
-| **Pham Le Cong** (`202417102`) | **10** | **7** (Q1–Q7) | ☑ Q11 | ☑ Q12 | ☑ Q13 | ☑ Q14 | ☑ Q15 | ☑ Q16 | ☑ Q17 | ☑ Q18 | ☑ Q19 | ☑ Q20 (`semesters`) | Page [...] |
+| **Bui Duc Son** (`202417193`) | **10** | **7** (Q1–Q7) | ☑ Q11 | ☑ Q12 | ☑ Q13 | ☑ Q14 | ☑ Q15 | ☑ Q16 | ☑ Q17 | ☑ Q18 | ☑ Q19 | ☑ Q20 (`rooms`) | Pages 7–19 |
+| **Pham Duc Gia Bao** (`202417101`) | **10** | **7** (Q1–Q7) | ☑ Q11 | ☑ Q12 | ☑ Q13 | ☑ Q14 | ☑ Q15 | ☑ Q16 | ☑ Q17 | ☑ Q18 | ☑ Q19 | ☑ Q20 (`faculties`) | Pages 20–32 |
+| **Pham Le Cong** (`202417102`) | **10** | **7** (Q1–Q7) | ☑ Q11 | ☑ Q12 | ☑ Q13 | ☑ Q14 | ☑ Q15 | ☑ Q16 | ☑ Q17 | ☑ Q18 | ☑ Q19 | ☑ Q20 (`semesters`) | Pages 33–46 |
 
-> **Cross-check note**: Fill in the `[...]` page references after compiling the final English PDF from `docs/Database_Lab_Report.tex` on Overleaf (target: 10–20 pages) and updating any retaken screenshots before the **23:59 on 25/12/2026** deadline.
+> **Cross-check note**: All page references above match the final merged 46-page English report `docs/Database_Lab_Report__en_.pdf` (including the 18-table ERD diagram and all 75 individual query screenshots) and live PostgreSQL row counts.
